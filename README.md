@@ -2,6 +2,8 @@
 
 > **Status:** independent research implementation accompanying a work-in-progress paper; not an official pgmpy package.
 
+[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/miraflor/bn-genetic-search/blob/main/notebooks/bn_genetic_search_quickstart.ipynb)
+
 An experimental Bayesian-network structure learner built with **pgmpy** for graphical-model
 semantics and scoring and **DEAP** for generic evolutionary computation. The code modernizes a
 2022 pgmpy+DEAP research implementation while keeping the public estimator deliberately close to
