@@ -21,6 +21,11 @@ long literature. The package isolates two feasibility mechanisms that can be tes
 Required and forbidden edges, search-space restrictions, and maximum indegree are hard constraints
 throughout initialization and repair.
 
+Neither mechanism is claimed as new. Ternary pairwise encoding and information-guided repair
+appear in the evolutionary structure-learning literature, including Larrañaga et al. (1998) and
+Friedman, Murphy & Russell (1998). What has not been reported is a controlled measurement of how
+much each mechanism contributes. That measurement is the purpose of this package.
+
 
 ## Author and affiliation
 
@@ -33,6 +38,28 @@ Email: `jbmiraflor@up.edu.ph`
 The affiliation identifies the author and does not imply that this repository is an official release
 of SCL, DCS, the University of the Philippines, pgmpy, or DEAP.
 
+## Lineage
+
+The feasibility mechanisms studied here were developed across two earlier implementations by the
+same author:
+
+- [`bn-structure-learning-java`](https://github.com/miraflor/bn-structure-learning-java) —
+  a from-scratch Java prototype (2016–2017) covering graph structures, discrete sufficient
+  statistics, BDe-style scoring, and a first genetic search with mutual-information-guided cycle
+  repair.
+- [`bn-dbn-sl`](https://github.com/miraflor/bn-dbn-sl) —
+  a pgmpy/DEAP research implementation (2018–2019, revisited in 2022) that added feasible-population handling,
+  temporal constraints for dynamic Bayesian networks, score caching, and equivalence-class-aware
+  model comparison.
+
+Both repositories are archived and read-only. Their code is preserved as it was left rather than
+modernized; parts of it do not run against current dependency versions.
+
+Neither earlier implementation produced a completed evaluation. This package exists to run the
+comparison those implementations set up but did not perform, on a narrower question and with an
+experimental design built for it. `reference/deap_2022_lineage.py` records the specific
+correspondence with the 2022 implementation.
+
 ## Division of labour
 
 - **pgmpy:** `DAG`/`PDAG`, structure scores, `ExpertKnowledge`, optional hill-climb refinement,
@@ -43,6 +70,23 @@ of SCL, DCS, the University of the Philippines, pgmpy, or DEAP.
   cycle repair, score caching, experimental diagnostics, and DAG-recovery benchmarks.
 
 Generic evolutionary operators are intentionally *not* reimplemented.
+
+## Development note
+
+This implementation was written in August 2026 with AI assistance.
+
+The research design is the author's: the selection of the two mechanisms to isolate, the ablation
+structure and its control conditions, the separation of the random-number streams by stochastic
+role, the density-matched raw-chromosome control, and the decision to exclude the dynamic-network
+extension from this study. Those choices originate in the earlier implementations listed under
+[Lineage](#lineage), which predate any AI assistance.
+
+AI assistance was used for implementation, test scaffolding, packaging, documentation, and
+alignment with scikit-learn and pgmpy estimator conventions. The author reviewed the code.
+
+This disclosure does not qualify the validation claims. `docs/VALIDATION.md` reports checks that
+were executed, not checks that were assumed; the test suite, the stress tests, and the CI matrix
+either pass or do not, independently of how the code was produced.
 
 ## Install
 
