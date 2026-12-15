@@ -31,6 +31,14 @@ been reported is a controlled measurement of how much each mechanism contributes
 is the purpose of this package. The full references are at the [end of this file](#references).
 
 
+
+## Paper and presentation
+
+- [Work-in-progress paper (PDF)](https://miraflor.github.io/bn-genetic-search/bn-genetic-search-paper.pdf)
+- [Interactive presentation](https://miraflor.github.io/bn-genetic-search/)
+- [Paper source and bibliography](bn-genetic-search-paper/)
+- [Validated software v0.5.0](https://github.com/miraflor/bn-genetic-search/tree/v0.5.0)
+
 ## Author and affiliation
 
 **James Matthew Miraflor**  

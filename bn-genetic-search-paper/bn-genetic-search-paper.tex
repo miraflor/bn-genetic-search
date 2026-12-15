@@ -1,0 +1,309 @@
+\documentclass[10pt]{article}
+
+\usepackage[a4paper,margin=22mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{microtype}
+\usepackage{natbib}
+\usepackage{hyperref}
+
+\hypersetup{colorlinks=true,linkcolor=black,citecolor=blue,urlcolor=blue}
+\setlist{nosep,leftmargin=*}
+\newtheorem{lemma}{Lemma}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}{Proposition}
+\newcommand{\MI}{\operatorname{MI}}
+\newcommand{\cG}{\mathcal{G}}
+\newcommand{\Ereq}{E_{\mathrm{req}}}
+\newcommand{\Eforb}{E_{\mathrm{forb}}}
+\newcommand{\Esp}{E_{\mathrm{space}}}
+
+\title{Feasibility-Preserving Evolutionary Search for Bayesian Network Structure Learning\\
+\large A Work-in-Progress Study of Initialization and Information-Guided Cycle Repair}
+
+\author{James Matthew Miraflor\\[-1pt]
+\small Scientific Computing Laboratory}
+
+\date{Draft -- 15 December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Evolutionary search for Bayesian network structure must reconcile unrestricted crossover and mutation with the acyclicity constraint. This paper develops a design in which every scored candidate is feasible: a directed acyclic graph (DAG) that respects the required and forbidden edges. The initializer builds generation zero directly as feasible DAGs, instead of repairing arbitrary graphs. The repair operator acts only on the cycle it detects: it selects one cycle edge by pairwise mutual information, reverses that edge when the reversal is admissible and cycle-safe, and deletes it otherwise. DEAP supplies the generic evolutionary operators, and pgmpy supplies the graphical-model objects and scores. The paper proves that the initializer returns a feasible DAG, states the exact condition under which a reversal is cycle-safe, and shows that repair terminates within a polynomial bound. A paired recovery protocol tests each mechanism separately against a control, with identical data and separate random-number streams for each stochastic step.
+\end{abstract}
+
+\section{Introduction}
+\label{sec:intro}
+
+Learning the structure of a Bayesian network (BN) from data is a hard combinatorial problem. It is NP-hard even in the large-sample limit \citep{chickering2004}, so practical score-based methods examine only a small part of the space of directed acyclic graphs (DAGs). Greedy local search is widely used because it exploits decomposable scores cheaply, but it returns a local optimum that depends on its starting point. Evolutionary algorithms are complementary: a population holds candidates from distant regions of the space at the same time \citep{larranaga1996,orphanou2018}.
+
+The obstacle is that ordinary crossover and mutation do not preserve acyclicity. An evolutionary learner can encode only acyclic structures, restrict variation so that offspring remain acyclic, or admit cyclic offspring and repair them. Earlier work has used each option \citep{larranaga1996,gupta2003,brouard2008,orphanou2018,ha2024}; Section~\ref{sec:related} reviews it.
+
+This paper rebuilds a direct evolutionary design, developed in Java in 2016--2017 and in Python from 2018, around questions that can be isolated experimentally:
+
+\begin{enumerate}[label=\textbf{RQ\arabic*.}]
+  \item Does building generation zero inside the feasible DAG space improve recovery or convergence, compared with generating arbitrary graph chromosomes and repairing them?
+  \item When crossover or mutation creates a cycle, does selecting the cycle edge with the lowest mutual information improve repair, compared with selecting a cycle edge at random?
+  \item Does attempting a cycle-safe reversal before deletion improve structural recovery, by preserving adjacencies that deletion would remove?
+\end{enumerate}
+
+The contributions are a \emph{constraint-aware feasible-DAG initializer}, which draws a randomized topological order consistent with the required edges and samples only admissible forward edges, and a \emph{cycle-localized, information-guided safe repair} operator, which separates \emph{which} cycle edge is modified from \emph{how} it is modified. Both enforce the required and forbidden edges during the search. A reproducible pgmpy and DEAP implementation comes with a paired recovery benchmark that isolates each mechanism.
+
+Random DAG generation, repaired ternary initialization, hard structural constraints, mutual-information-guided repair, reversal-based cycle handling, and genetic BN learning all have prior art \citep{larranaga1996,vandijk2003,gupta2003,delaplace2007,brouard2008,auliac2008,decampos2007,orphanou2018,ha2024}. What is offered here is the integrated feasibility-preserving design and, above all, a controlled evaluation of initialization and repair.
+
+\section{Background and related work}
+
+\subsection{Score-based Bayesian network structure learning}
+\label{sec:score}
+
+Let $X=(X_1,\ldots,X_n)$ denote the observed variables and $D$ a dataset. A Bayesian network factorizes the joint distribution according to a DAG $G$:
+\begin{equation}
+  p(X_1,\ldots,X_n)=\prod_{i=1}^{n} p(X_i\mid \operatorname{Pa}_G(X_i)).
+\end{equation}
+Score-based structure learning searches for a DAG that maximizes a criterion $S(G;D)$. For discrete BNs the Bayesian Dirichlet equivalent uniform (BDeu) score is convenient \citep{heckerman1995}. It is decomposable: the score is a sum of one term per node and its parents, so changing one edge requires re-scoring only the nodes that the edge touches. It is also score-equivalent under its standard assumptions: DAGs that encode the same conditional independences receive the same score.
+
+Such DAGs form a Markov equivalence class, and observational data cannot separate its members. Recovery is therefore measured on the equivalence class, represented by its completed partially directed acyclic graph (CPDAG), and an orientation difference between equivalent DAGs is not counted as an error \citep{chickering2002,koller2009}.
+
+\subsection{Evolutionary BN learning and repair}
+\label{sec:related}
+
+Larra\~naga et al.\ studied genetic search for BN structures under a fixed node order, where cyclic offspring cannot arise, and under an unrestricted representation with repair; they reported strong performance for elitist and hybrid variants \citep{larranaga1996}. Van Dijk et al.\ used a three-state edge representation and repaired randomly initialized or recombined candidates to restore acyclicity and respect a parent limit \citep{vandijk2003}. Gupta and Allan examined an encoding that preserves acyclicity by construction \citep{gupta2003}. Delaplace et al.\ and Brouard et al.\ repaired cycles by deleting the cycle edge with the weakest mutual information \citep{delaplace2007,brouard2008}. Auliac et al.\ used one ternary locus for each unordered pair (no edge, one direction, or the other), and their repair tries the opposite direction when an added edge would close a cycle \citep{auliac2008}. More recently, BN-GOMEA showed that model-based evolutionary search can exceed several conventional and evolutionary comparators on standard benchmark networks \citep{orphanou2018}; it uses the same encoding and repairs cyclic candidates, and later work keeps the encoding \citep{ha2024}.
+
+The open design question is which repair operation best preserves the information that later recovery needs, when direct graph variation leaves the DAG space.
+
+\subsection{Structural constraints}
+
+Hard prior knowledge in BN structure learning is also established. Required edges, forbidden edges, and ordering constraints have been formalized and incorporated into score-based and constraint-based learners \citep{decampos2007,survey2023}. Here they make feasibility a stricter notion: a candidate is feasible only if it is acyclic \emph{and} respects every declared constraint. An initializer or repair operator that restores acyclicity by violating a declared constraint is therefore not a valid feasibility mechanism.
+
+\section{Method}
+
+\subsection{Representation and software division of labour}
+\label{sec:representation}
+
+For $n$ variables, a chromosome contains $L=\binom{n}{2}$ ternary loci, one for each unordered pair $\{X_i,X_j\}$ with $i<j$:
+\begin{equation}
+  z_{ij}=\begin{cases}
+  0 & \text{no adjacency},\\
+  1 & X_i\rightarrow X_j,\\
+  2 & X_j\rightarrow X_i.
+  \end{cases}
+\end{equation}
+One locus cannot express a self-loop or a two-cycle, so those are impossible by construction. Longer directed cycles remain possible, and repair must remove them.
+
+DEAP \citep{fortin2012} supplies the generic evolutionary components: the selection, crossover, and mutation operators, together with fitness containers, elitism helpers, Hall-of-Fame tracking, and logbooks. pgmpy \citep{ankan2024} supplies DAG and partially directed graph objects, structure scores, expert-knowledge conventions, benchmark models, and an optional local refinement stage. The custom code is confined to BN-specific initialization, encoding and decoding, constraint handling, cycle repair, score caching, and recovery diagnostics.
+
+\subsection{Constraint-aware feasible-DAG initialization}
+\label{sec:init}
+
+Let $\Ereq$ be the required directed edges, $\Eforb$ the forbidden directed edges, $\Esp$ an optional whitelist of admissible directed edges, and $d_{\max}$ an optional maximum indegree. A graph is \emph{feasible} when it is a DAG that contains every required edge, contains no forbidden edge, stays inside the whitelist when one is given, and respects the indegree limit:
+\begin{equation}
+\cG_F=\left\{G:\;G\text{ is a DAG},\;\Ereq\subseteq E(G),\;E(G)\cap\Eforb=\varnothing,\;E(G)\subseteq\Esp\text{ if specified},\;\deg^-_G(v)\le d_{\max}\ \forall v\right\}.
+\end{equation}
+
+The default initializer samples directly from $\cG_F$. It first checks that the graph formed by $\Ereq$ is acyclic and satisfies $d_{\max}$. A randomized Kahn topological sort then draws an order $\pi$ consistent with all required edges. Starting from $\Ereq$, the initializer considers only pairs that point forward under $\pi$ and adds each one with probability $p_e$, provided the remaining constraints permit the addition.
+
+\begin{proposition}[Initializer validity]
+\label{prop:init}
+If $\Ereq$ is acyclic, $\Ereq\cap\Eforb=\varnothing$, all required edges belong to $\Esp$ when a whitelist is used, and $\Ereq$ itself respects $d_{\max}$, then the feasible-DAG initializer returns a graph $G\in\cG_F$.
+\end{proposition}
+
+\begin{proof}
+The randomized topological order is a linear extension of the partial order induced by $\Ereq$. Every subsequently sampled edge points forward in this order, so no directed cycle can be introduced. Required edges are inserted before sampling and never removed. Forbidden and out-of-whitelist directions are skipped. An edge is added only when doing so preserves $d_{\max}$. Hence every defining condition of $\cG_F$ holds.
+\end{proof}
+
+The paper compares this initializer against a raw-chromosome control matched to its expected edge density before repair. Each unordered pair is made adjacent with marginal probability $p_e$ and, conditional on adjacency, either direction is chosen with probability $1/2$; the resulting chromosome then passes through the same repair mechanism used after evolutionary variation. Without structural constraints, repair never adds an edge and deletes each cycle edge that it cannot reverse, so the repaired control has no more edges in expectation than the feasible initializer.
+
+\subsection{Cycle-localized repair}
+\label{sec:repair}
+
+After DEAP crossover or mutation, a chromosome is decoded to a directed graph. Edges excluded by the hard constraints are removed, required edges are inserted, and any remaining cycles are repaired one at a time. Repair acts only on edges of the cycle it has detected. For a detected directed cycle $C$, required edges are ineligible for modification. Among the remaining cycle edges, the selection rule is either random or
+\begin{equation}
+  e^*=\arg\min_{(u,v)\in C\setminus\Ereq} \MI(X_u;X_v),
+\end{equation}
+where pairwise mutual information (MI) is estimated once from the observed data and reused.
+
+For the \texttt{reverse\_then\_delete} operation, the selected edge $u\rightarrow v$ is removed temporarily. The reverse $v\rightarrow u$ is inserted only if the hard constraints permit it, it respects $d_{\max}$, and it is cycle-safe; otherwise the adjacency is deleted. The following lemma gives the exact test for cycle safety.
+
+\begin{lemma}[Safe reversal]
+\label{lem:reversal}
+After removing $u\rightarrow v$ from a directed graph $G$, adding $v\rightarrow u$ creates a directed cycle if and only if the modified graph contains a directed path $u\leadsto v$.
+\end{lemma}
+
+\begin{proof}
+If a path $u\leadsto v$ exists, adding $v\rightarrow u$ closes that path into a directed cycle. Conversely, any newly created cycle must contain the newly added edge $v\rightarrow u$; removing that edge from the cycle leaves a directed path $u\leadsto v$.
+\end{proof}
+
+\begin{theorem}[Repair termination and validity]
+\label{thm:repair}
+Assume the required-edge subgraph is acyclic and the constraints are mutually consistent. Repeated cycle-localized delete or safe-reverse-then-delete repair terminates in a DAG satisfying the hard constraints. If $E_0$ is the edge set entering the cycle-repair loop, the number of cycle-breaking iterations is at most $|E_0|$.
+\end{theorem}
+
+\begin{proof}
+Each iteration selects an edge belonging to an existing directed cycle. Deletion removes that edge and therefore destroys at least the selected cycle. Under reversal, the path test of Lemma~\ref{lem:reversal} guarantees that the newly oriented edge creates no directed cycle; thus the selected cycle is destroyed and no new cycle is introduced. A reversed edge cannot later participate in a cycle, because subsequent steps likewise introduce no new cycles. Hence each iteration permanently removes one currently cyclic edge from future cycle participation, giving at most $|E_0|$ iterations. Required edges are never selected; forbidden and out-of-space directions are excluded before and during reversal; indegree violations are resolved by deletions, which cannot create cycles. The final graph is therefore a feasible DAG.
+\end{proof}
+
+Each iteration needs a cycle search and at most one reachability test, each bounded by $O(|V|+|E|)$, so cycle repair is bounded by $O\bigl(|E|(|V|+|E|)\bigr)$, excluding the one-time pairwise MI preprocessing.
+
+\subsection{Evolutionary loop and scoring}
+\label{sec:loop}
+
+The default configuration uses DEAP tournament selection, two-point crossover, and uniform-integer mutation on the ternary chromosome. Elites are copied directly. Modified offspring are repaired before scoring, so no infeasible graph is ever scored. BDeu is the principal score in the discrete benchmark, with equivalent sample size fixed at 10; pgmpy's score object is used directly, and whole-chromosome scores are memoized so that duplicate candidates are not recomputed.
+
+For the causal interpretation of the ablations, a single master seed is split into independent pseudo-random streams for initial sampling, initialization-only repair, DEAP variation, and post-variation repair. A random-repair arm therefore cannot alter later crossover or mutation merely by consuming random numbers that a deterministic MI arm leaves untouched.
+
+\section{Hypotheses}
+
+\paragraph{H1: feasible initialization.}
+Starting directly in $\cG_F$ will reduce the distortion that repair imposes on generation zero, and will improve either the mean score of the initial population or final structural recovery, relative to raw-chromosome initialization followed by repair.
+
+\paragraph{H2: information guidance.}
+Within a detected cycle, selecting the eligible edge with the lowest pairwise MI will improve recovery, relative to selecting an eligible cycle edge uniformly at random.
+
+\paragraph{H3: adjacency-preserving reversal.}
+Attempting an admissible, cycle-safe reversal before deletion will improve skeleton recovery, relative to deletion alone, because a useful adjacency can be kept while acyclicity is restored.
+
+\paragraph{H4: interaction.}
+Information guidance and safe reversal may interact. MI identifies the edge whose adjacency is least supported by pairwise dependence, while reversal decides whether that adjacency survives. The combined arm is therefore not assumed in advance to equal the sum of the main effects.
+
+\section{DAG-recovery evaluation protocol}
+
+\subsection{Benchmark networks and sampling}
+
+The evaluation uses standard discrete benchmark networks available through pgmpy: Asia as a small first check, and Child, Insurance, and Alarm as the principal recovery tasks. For each network, synthetic datasets are sampled from the known ground-truth model at $N\in\{500,2000,10000\}$, with 20 independent replicates for each network and sample size. A \emph{block} is one network, one sample size, and one replicate. Within each block, every ablation arm receives the identical dataset and master random seed, so a difference between arms cannot come from one arm receiving an easier dataset. The execution order of the arms is shuffled deterministically within each block, so no arm gains from its position in that order.
+
+The evolutionary budget is fixed before the comparison and shared by all arms: population size 100, at most 200 generations, and early stopping after 20 generations without a BDeu improvement greater than $10^{-4}$. A broad sweep over genetic-algorithm hyperparameters is outside the scope of this study.
+
+\subsection{Experiment A: initialization}
+
+Repair is fixed to the proposed MI-guided safe reverse-then-delete operator. Only the construction of generation zero changes:
+
+\begin{center}
+\begin{tabular}{ll}
+\toprule
+Arm & Initialization \\
+\midrule
+I0 & Raw ternary chromosome $\rightarrow$ repair \\
+I1 & Constraint-aware feasible-DAG initialization \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The raw control follows Section~\ref{sec:init}, with expected density matched before repair. The mechanism diagnostics are the number of initialization repair calls, cycle-breaking operations, initial edge count, initial score summaries, number of unique initial structures, and the subsequent score-evaluation budget. The primary outcome remains final CPDAG recovery.
+
+\subsection{Experiment B: repair}
+
+Initialization is fixed to feasible-DAG sampling. Repair decides which edge of the cycle to modify and how to modify it, and the experiment crosses these decisions:
+
+\begin{center}
+\begin{tabular}{lcc}
+\toprule
+& Delete & Safe reverse $\rightarrow$ delete \\
+\midrule
+Random cycle edge & R-D & R-R \\
+Lowest-MI cycle edge & MI-D & \textbf{MI-R} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The rest of the evolutionary algorithm is unchanged, so the arms give direct contrasts for information guidance, for safe reversal, and for their interaction.
+
+\subsection{Hard-constraint validation}
+
+Required and forbidden edges are checked in a separate validation mode, outside the main experiments. This mode marks a small fraction of correct ground-truth edges as required, and an equal number of absent directed edges as forbidden. Every learned result must satisfy these constraints.
+
+\subsection{Metrics}
+
+The primary metric is a CPDAG pair-state distance, for the reason given in Section~\ref{sec:score}. In a CPDAG, each unordered variable pair has one of these states: no adjacency, $X\rightarrow Y$, $X\leftarrow Y$, or undirected $X-Y$. The distance counts the pairs whose state in the learned CPDAG disagrees with the true one, and is reported both as a count and normalized by the number of unordered pairs. Secondary structural outcomes are precision, recall, and F1 for the skeleton and for v-structures. Raw DAG structural Hamming distance is retained only as a compatibility diagnostic.
+
+Computational outcomes include wall-clock time, unique score evaluations, generations, repair calls, cycles detected, reversals, and cycle deletions. These diagnostics separate an arm that is better because it repaired less destructively from one that is better because it spent more scoring budget.
+
+\subsection{Paired statistical contrasts}
+
+For Experiment A, the primary estimand is the paired difference in CPDAG distance $\Delta_I=d(I1)-d(I0)$ within each block; a negative value favours feasible-DAG initialization.
+
+For Experiment B, let $d_{RD}$, $d_{RR}$, $d_{MD}$, and $d_{MR}$ denote CPDAG distance for R-D, R-R, MI-D, and MI-R. The contrasts are fixed in advance:
+\begin{align}
+\Delta_{\mathrm{MI}} &= \tfrac12[(d_{MD}+d_{MR})-(d_{RD}+d_{RR})],\\
+\Delta_{\mathrm{REV}} &= \tfrac12[(d_{RR}+d_{MR})-(d_{RD}+d_{MD})],\\
+\Delta_{\mathrm{INT}} &= (d_{MR}-d_{MD})-(d_{RR}-d_{RD}).
+\end{align}
+The contrast $\Delta_{\mathrm{MI}}$ compares the MI arms with the random arms, $\Delta_{\mathrm{REV}}$ compares the reversal arms with the deletion arms, and $\Delta_{\mathrm{INT}}$ asks whether the combined arm departs from the sum of the main effects. Negative main effects favour the named mechanism. Confidence intervals will be obtained by a bootstrap over replicate blocks, stratified by network and sample size. Secondary metrics are interpreted descriptively, or with multiplicity-adjusted paired tests, and do not replace the primary outcome once results are known.
+
+\section{Implementation and preliminary software validation}
+
+The reference implementation is \textsc{BN Genetic Search}, version 0.5.0, with source code at \url{https://github.com/miraflor/bn-genetic-search}. The Python distribution is named \texttt{bn-genetic-search}, with import namespace \texttt{bn\_genetic\_search}. The estimator \texttt{GeneticSearch} follows pgmpy-style parameters and fitted attributes such as \texttt{scoring\_method}, \texttt{expert\_knowledge}, \texttt{max\_indegree}, \texttt{return\_type}, \texttt{fit(X)}, and \texttt{causal\_graph\_}. It requires DEAP 1.4.4 or later and pgmpy 1.1.2 or later.
+
+On 15 December 2026, all 79 tests passed for v0.5.0 in GitHub Actions on Python 3.10--3.14 with pgmpy 1.1.2, and in a separate job with pgmpy's development branch at commit \texttt{3db42f4}.
+
+These checks establish software invariants and integration compatibility. They do not establish better DAG recovery, which only the benchmark protocol can show.
+
+\section{Planned result tables}
+
+No recovery results are reported in this draft. The benchmark runner writes one CSV row per network, sample size, replicate, and arm, and can resume an interrupted run. The tables below are fixed in advance and will be filled after the full run.
+
+\begin{table}[h]
+\centering
+\caption{Initialization ablation: mean CPDAG distance with bootstrap 95\% confidence intervals; lower is better.}
+\begin{tabular}{lccc}
+\toprule
+Initialization & $N=500$ & $N=2000$ & $N=10000$ \\
+\midrule
+Raw chromosome $\rightarrow$ repair & -- & -- & -- \\
+Feasible DAG & -- & -- & -- \\
+Paired difference & -- & -- & -- \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[h]
+\centering
+\caption{Repair ablation. Primary outcome: CPDAG pair-state distance.}
+\begin{tabular}{lcccc}
+\toprule
+Network & R-D & R-R & MI-D & MI-R \\
+\midrule
+Asia & -- & -- & -- & -- \\
+Child & -- & -- & -- & -- \\
+Insurance & -- & -- & -- & -- \\
+Alarm & -- & -- & -- & -- \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[h]
+\centering
+\caption{Pre-specified repair contrasts across paired benchmark blocks.}
+\begin{tabular}{lcc}
+\toprule
+Contrast & Estimate & 95\% CI \\
+\midrule
+Information guidance $\Delta_{\mathrm{MI}}$ & -- & -- \\
+Safe reversal $\Delta_{\mathrm{REV}}$ & -- & -- \\
+Interaction $\Delta_{\mathrm{INT}}$ & -- & -- \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Discussion}
+
+Experiment A compares starting inside the feasible space with reaching it by repair. If feasible-DAG initialization performs better, the result would favour direct initialization under this protocol, but would not separate its effect from differences in initial edge density. A null result would provide no evidence of an advantage for direct initialization under this protocol.
+
+In the repair experiment, a negative $\Delta_{\mathrm{MI}}$ would support the idea that the strength of a dependency helps to choose which edge of a cycle to change, and a negative $\Delta_{\mathrm{REV}}$ would show that reversing an edge, when the reverse orientation is admissible and cycle-safe, can be better than deleting it. A nonzero $\Delta_{\mathrm{INT}}$ would indicate non-additive effects of the two decisions.
+
+\section{Limitations and journal extension}
+
+The evolutionary engine is a conventional genetic algorithm implemented through DEAP, and this paper does not attempt to outperform specialized model-based evolutionary algorithms such as BN-GOMEA \citep{orphanou2018}; a journal version should add BN-GOMEA or a comparable modern evolutionary baseline. The BDeu equivalent sample size, population size, mutation rate, and the other genetic-algorithm parameters are fixed and not tuned exhaustively. Pairwise MI is only a heuristic for choosing a cycle edge and can mislead when dependencies are higher-order; a journal extension should compare MI guidance against alternatives such as local score-loss guidance. The work targets static discrete BNs; dynamic Bayesian networks and joint discretization are separate problems outside this contribution.
+
+A journal-scale study can extend the same core questions to larger randomly generated DAG families with controlled density and signal strength; to systematic expert-knowledge fractions, including noisy knowledge; and to a scaling analysis using incremental decomposable score updates.
+
+\section{Conclusion}
+
+This work splits a feasibility-preserving evolutionary design for Bayesian network structure learning into mechanisms that can be tested separately: initialization inside the feasible space, the choice of the cycle edge to change, and deletion or cycle-safe reversal of that edge. The proofs establish that every scored candidate is feasible and that repair terminates within a polynomial bound. The pre-specified benchmark will measure whether each mechanism improves recovery; the next step is to run it and fill the result tables.
+
+\bibliographystyle{plainnat}
+\bibliography{bn-genetic-search-references}
+
+\end{document}
