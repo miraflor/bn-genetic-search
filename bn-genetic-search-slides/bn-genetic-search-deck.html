@@ -671,6 +671,83 @@ button.locus:focus-visible{outline:2px solid var(--orange);outline-offset:2px}
   .gaside{grid-template-columns:repeat(2,minmax(0,1fr));max-width:320px}.gaside svg.gx{max-height:none}}
 @media (max-width:520px){.garow,.gah{grid-template-columns:2.3rem auto 3.9rem;gap:5px;padding:2px 3px}}
 
+/* ---- the loop of the paper, generation by generation: the population, the step at work, the next population ----
+   The figure is a size container: below 480 pixels of width, as on a phone, the three columns stand one above the other. */
+.evo{position:relative;container:evo/inline-size}
+.evsteps{display:flex;flex-wrap:wrap;align-items:center;gap:4px 3px;margin:0 0 8px;padding:0;list-style:none;font-family:var(--font-head);font-size:.74rem;line-height:1.2}
+.evsteps li{padding:2px 8px;border:1px solid var(--rule);border-radius:999px;color:var(--muted);background:var(--sheet);white-space:nowrap}
+.evsteps li.ar{border:0;padding:0 1px;background:none;color:var(--muted)}
+.evsteps li.on{border-color:var(--orange);background:var(--orange-soft);color:var(--ink);font-weight:600}
+.evmain{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,2.8fr) minmax(0,2fr);gap:10px;align-items:stretch}
+.evpop{min-width:0}
+.evh{font-family:var(--font-head);font-size:.68rem;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);margin:0 0 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.evgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;container:evgrid/inline-size}
+@container evgrid (max-width:175px){.evc .evt{display:none}}     /* no room for "copy" or "won" beside the score */
+/* one graph of a population: its rank or place, the graph, its score, and a bar from +0 (no edges) to the true graph */
+.evc{position:relative;border:1px solid var(--rule-soft);border-radius:8px;padding:2px 3px 4px;background:var(--sheet);min-width:0}
+.evc svg.gx{width:100%;height:auto;max-height:9.6vh}
+/* the line under the graph: the rank or place on the left, the score in the middle, what happened on the right */
+.evc .evf{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:baseline;gap:3px;padding:0 2px;line-height:1.25}
+.evc .evn{font-family:var(--font-head);font-size:.62rem;color:var(--muted)}
+.evc .evt{text-align:right;font-family:var(--font-head);font-size:.56rem;color:var(--orange);font-weight:600;white-space:nowrap}
+.evc .evs{text-align:center;font-family:var(--font-mono);font-size:.66rem;color:var(--ink-2);font-variant-numeric:tabular-nums;white-space:nowrap}
+.evc .evb{display:block;height:3px;border-radius:2px;background:var(--rule-soft);margin:2px 4px 0;overflow:hidden}
+.evc .evb i{display:block;height:100%;background:var(--ink-2)}
+.evc.empty{border-style:dashed;background:transparent}
+.evc.empty svg,.evc.empty .evs,.evc.empty .evt,.evc.empty .evb{visibility:hidden}
+.evc.pick{border-color:var(--orange);box-shadow:0 0 0 1px var(--orange)}         /* copied: one of the best, or a winner */
+.evc.drawn{border-color:var(--ink-2);box-shadow:0 0 0 1px var(--ink-2)}          /* drawn for the tournament */
+.evc.focus{border-color:var(--orange)}                                           /* the copy that the step is changing */
+.evc.lose{opacity:.42}
+.evc .evs.no{font-family:var(--font-head);font-size:.62rem;font-weight:600;color:var(--orange)}   /* changed, not scored yet */
+.evc.fresh .evs{color:var(--orange);font-weight:600}                             /* just scored */
+.evhide{visibility:hidden}
+.evfly{position:absolute;z-index:5;margin:0;pointer-events:none;transform-origin:0 0;transition:transform .62s cubic-bezier(.3,.7,.2,1)}
+/* the middle: the step at work */
+.evstage{display:flex;flex-direction:column;justify-content:center;gap:6px;min-width:0;border:1px solid var(--rule-soft);border-radius:10px;background:var(--band);padding:6px 7px}
+.evstage .evtx{font-family:var(--font-head);font-size:.8rem;line-height:1.35;color:var(--muted);text-align:center;margin:0}
+.evtx .bl{color:var(--blue)} .evtx .or{color:var(--orange)} .evtx .cr{color:var(--critical)}
+.evtour{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;container:evtour/inline-size}
+@container evtour (max-width:200px){.evc .evt{display:none}.evc .evf{padding:0}.evc .evs{font-size:.6rem}}   /* narrow: the number and the score only */
+.evx{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:3px 7px}
+.evx .evl{grid-column:1/-1;font-family:var(--font-head);font-size:.66rem;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);margin:2px 0 -2px}
+.evx svg.gx{width:100%;height:auto;max-width:150px;justify-self:center}
+/* the cells of a graph, one per pair of variables: the pair above, its state below (→, ← or · for no edge) */
+.evk{position:relative;display:grid;grid-template-columns:repeat(6,1.15rem);gap:2px;font-family:var(--font-mono);font-size:.78rem;text-align:center}
+.evk b{font-family:var(--font-head);font-weight:400;font-size:.6rem;color:var(--muted)}
+.evk i{font-style:normal;line-height:1.35;border:1px solid var(--rule);border-radius:5px;background:var(--sheet);color:var(--ink)}
+.evk i.f1{border-color:var(--blue);background:color-mix(in srgb,var(--blue) 10%,var(--sheet))}
+.evk i.f2{border-color:var(--orange);background:var(--orange-soft)}
+.evk i.in{font-weight:700}                                                       /* between the cut points */
+.evk i.out{opacity:.45}                                                          /* outside them, before the exchange */
+.evk i.mu{outline:2px solid var(--ink);outline-offset:1px}                       /* redrawn by mutation */
+.evk i.cy{border-color:var(--critical);color:var(--critical)}                    /* an edge on a directed cycle */
+.evk i.rp{border-color:var(--blue);color:var(--blue);font-weight:700}            /* changed by repair */
+.evk .cut{position:absolute;top:-3px;bottom:-3px;width:0;border-left:2px dashed var(--ink-2)}
+/* the foot: the buttons, and the scores of every generation */
+.evfoot{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin-top:4px}
+.evfoot .row{margin-top:0}
+.evch{flex:1 1 220px;min-width:0;height:auto;max-height:64px;overflow:visible}
+.evch .ax{stroke:var(--rule);stroke-width:1}
+.evch .tg{stroke:var(--blue);stroke-width:1;stroke-dasharray:4 4}
+.evch .dt{fill:var(--muted);opacity:.55}
+.evch .bl{fill:none;stroke:var(--orange);stroke-width:2;stroke-linejoin:round}
+.evch .bd{fill:var(--orange)}
+.evch text{font-family:var(--font-head);font-size:9.5px;fill:var(--muted)}
+.evch text.tb{fill:var(--blue)} .evch text.to{fill:var(--orange)} .evch .bh{fill:var(--blue)}
+.gx .e-f1 .ed{stroke:var(--blue);stroke-width:2.4}   .gx .e-f1 .ah{fill:var(--blue)}       /* from the first copy of a pair */
+.gx .e-f2 .ed{stroke:var(--orange);stroke-width:2.4} .gx .e-f2 .ah{fill:var(--orange)}     /* from the second copy */
+.gx.xs .nl{font-size:19px}
+@container evo (max-width:479px){
+  .evmain{grid-template-columns:minmax(0,1fr)}
+  .evgrid{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .evc svg.gx{max-height:none}
+  .evc .evs{font-size:.6rem} .evc .evs.no{font-size:.56rem} .evc .evn{font-size:.56rem} .evc .evt{display:none}}
+/* a narrower window: more room for the text, so that the slide still fits in one window */
+@media (min-width:900px) and (max-width:1100px){#p-evo .two.w48{grid-template-columns:minmax(0,5fr) minmax(0,7fr)}}
+@media (max-width:1200px){#evoNote{min-height:4.2em}}     /* the text can take 3 lines: the buttons below it stay in place */
+@media (prefers-reduced-motion:reduce){.evfly{transition:none}}
+
 /* ---- the last slide ends with the author line and the logos ---- */
 .endrow{display:flex;align-items:center;gap:clamp(10px,1.3vw,18px);margin-top:clamp(8px,1.4vh,14px);padding:0 4px}
 .endrow .crest{margin-top:0;flex:none}
@@ -1087,10 +1164,44 @@ code,.cd{font-family:var(--font-mono);font-size:.9em;color:var(--ink)}
   <p class="note">Schwarz (1978); Koller and Friedman (2009), ch. 18. The score of the paper is BDeu: Section 3.4.</p>
 </div></div>
 
-<div class="panel" id="p-ga"><div class="wrap">
-  <div class="two w6"><div class="prose">
+<div class="panel" id="p-evo"><div class="wrap">
+  <div class="two w48"><div class="prose">
     <p class="sofar"><b>So far</b> · BIC: the fit, minus a penalty for each free parameter. For many rows it is close to BDeu.</p>
     <p class="eyebrow">Introduction · the search</p>
+    <h2>A genetic algorithm evolves a population of graphs</h2>
+    <ul class="pts">
+      <li><span class="lbl">copy</span><span>The best graphs pass to the next generation unchanged, so the best score never falls.</span></li>
+      <li><span class="lbl">tournament</span><span>Every other place gets a copy of a tournament winner: the best of 3 graphs drawn at random.</span></li>
+      <li><span class="lbl">crossover</span><span>Two copies exchange the pairs of variables between two cut points.</span></li>
+      <li><span class="lbl">mutation</span><span>Pairs of a copy can be redrawn: an edge is added, removed or reversed.</span></li>
+      <li><span class="lbl">repair</span><span>A copy with a directed cycle is repaired before it is scored.</span></li>
+    </ul>
+  </div>
+  <div>
+    <div class="figure card evo" id="evoFig">
+      <div class="fig-head"><span class="fig-title">Generations of a genetic algorithm</span><span class="fig-sub" id="evoSub">generation 0</span></div>
+      <ol class="evsteps" id="evoSteps" aria-label="The steps of one generation">
+        <li>copy the best</li><li class="ar" aria-hidden="true">→</li><li>tournament</li><li class="ar" aria-hidden="true">→</li><li>crossover</li><li class="ar" aria-hidden="true">→</li><li>mutation</li><li class="ar" aria-hidden="true">→</li><li>repair</li><li class="ar" aria-hidden="true">→</li><li>score</li>
+      </ol>
+      <div class="evmain">
+        <div class="evpop"><p class="evh" id="evoH1">generation 0</p><div class="evgrid" id="evoCur" role="img" aria-label="The current generation: 6 graphs, sorted by score."></div></div>
+        <div class="evstage" id="evoStage"></div>
+        <div class="evpop"><p class="evh" id="evoH2">generation 1</p><div class="evgrid" id="evoNext" role="img" aria-label="The next generation, as it is built."></div></div>
+      </div>
+      <div class="status" id="evoNote" style="margin-top:8px" aria-live="polite"></div>
+      <div class="evfoot">
+        <div class="row"><button class="btn primary" id="evoPlay" type="button">Play</button><button class="btn" id="evoStep" type="button">Next step</button><button class="btn" id="evoBack" type="button">Start over</button></div>
+        <svg class="evch" id="evoChart" viewBox="0 0 300 64" role="img" aria-label="The scores of every generation."></svg>
+      </div>
+    </div>
+  </div></div>
+  <p class="note">Paper, Section 3.4, with the settings of the package except a population of 6 in place of 100. Generation 0 as in Section 3.2; repair as in Section 3.3.</p>
+</div></div>
+
+<div class="panel" id="p-ga"><div class="wrap">
+  <div class="two w6"><div class="prose">
+    <p class="sofar"><b>So far</b> · A genetic algorithm: each generation copies the best graphs, runs tournaments, then crossover, mutation and repair.</p>
+    <p class="eyebrow">Introduction · earlier work</p>
     <h2>A genetic algorithm for structure learning</h2>
     <ul class="pts">
       <li><span class="lbl">encoding</span><span>A string of bits: <span class="katex"><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.7167em;vertical-align:-0.2861em;"></span><span class="mord"><span class="mord mathnormal">c</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight" style="margin-right:0.0572em;">ij</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2861em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">1</span></span></span></span> when <span class="katex"><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.8333em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0785em;">X</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:-0.0785em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">i</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span> is <span class="nw">a parent of <span class="nw"><span class="katex"><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.9694em;vertical-align:-0.2861em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0785em;">X</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:-0.0785em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.0572em;">j</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2861em;"><span></span></span></span></span></span></span></span></span></span>.</span></span></span></li>
@@ -1992,6 +2103,67 @@ function gaRound(pop,n,D,pm,rand){var L=pop.length,w=[],tot=0,k,p;
   if(kept){next[L-1]={b:child,s:s};next.sort(function(x,y){return y.s-x.s;});}
   return{a:a,b:b,cut:cut,raw:raw,mut:mut,before:before,cycle:cyc0,fixed:fixed,child:child,s:s,dup:dup,kept:kept,next:next};}
 
+/* ---- the loop of the paper (Section 3.4), with the settings of the package, in small ----
+   An individual is {z: its chromosome, one locus per pair of variables (0 no edge, 1 i -> j, 2 j -> i); s: its score}. */
+
+/* the mutual information of every pair of columns of the table, in nats: the value that the package computes with
+   scikit-learn's mutual_info_score. A symmetric matrix, m[u][v]. Repair uses it to choose the edge it changes. */
+function dataMI(D,n){var m=[],i,j,r,x,y;for(i=0;i<n;i++){m.push([]);for(j=0;j<n;j++)m[i].push(0);}
+  for(i=0;i<n;i++)for(j=i+1;j<n;j++){var c=[[0,0],[0,0]],N=D.length,s=0;
+    for(r=0;r<N;r++)c[D[r][i]][D[r][j]]++;
+    for(x=0;x<2;x++)for(y=0;y<2;y++)if(c[x][y])s+=c[x][y]/N*Math.log(c[x][y]*N/((c[x][0]+c[x][1])*(c[0][y]+c[1][y])));
+    m[i][j]=m[j][i]=s;}
+  return m;}
+/* the places of a population in the order of their scores, the best first; equal scores keep their order */
+function evoOrder(pop){return pop.map(function(x,k){return k;}).sort(function(p,q){return(pop[q].s-pop[p].s)||(p-q);});}
+/* generation 0 (Section 3.2): L graphs from the feasible initializer, with edge probability pe; sorted, the best first.
+   score(z) gives the score of a chromosome. */
+function evoInit(L,n,score,pe,rand){var pop=[];
+  for(var k=0;k<L;k++){var z=encode(feasibleInit(n,[],[],0,pe,rand).E,n);pop.push({z:z,s:score(z)});}
+  return evoOrder(pop).map(function(k){return pop[k];});}
+/* one generation, in the order in which the package makes it (GeneticSearch._next_generation):
+   1  the o.elite best graphs are copied unchanged;
+   2  every other place gets a copy of the winner of a tournament: o.tour graphs drawn at random, with replacement;
+      the highest score wins, and of equal scores the one drawn first (DEAP's selTournament);
+   3  neighbouring copies (the 1st and the 2nd, the 3rd and the 4th) are crossed with probability o.pc: they exchange
+      the loci between two cut points, drawn as DEAP's cxTwoPoint draws them, so the first locus never moves;
+   4  a copy is mutated with probability o.pm: each locus is redrawn from {0, 1, 2} with probability 1 / (number of
+      loci), as DEAP's mutUniformInt does; a redraw can give the old state back;
+   5  every copy that crossover or mutation touched is repaired: the cycle edge whose variables share the least mutual
+      information is reversed when that is safe, and deleted otherwise (Section 3.3);
+   6  and scored again.
+   pop is sorted, the best first, and is not changed. Returned: every step, for the figure; the new population in
+   places (the copies of the best first, then the copies made by tournament); order, its places sorted by score;
+   and next, the new population sorted. */
+function evoGeneration(pop,n,score,mi,o,rand){
+  var L=pop.length,P=pop[0].z.length,k,i,q;
+  function copy(x){return{z:x.z.slice(),s:x.s,touched:false};}
+  var elites=[];for(k=0;k<o.elite;k++)elites.push(copy(pop[k]));
+  var tours=[],off=[];
+  for(k=o.elite;k<L;k++){var drawn=[],win;                                  /* step 2: the tournaments */
+    for(i=0;i<o.tour;i++)drawn.push(Math.floor(rand()*L));
+    win=drawn[0];for(i=1;i<drawn.length;i++)if(pop[drawn[i]].s>pop[win].s)win=drawn[i];
+    tours.push({drawn:drawn,win:win});off.push(copy(pop[win]));}
+  var crosses=[];
+  for(k=0;k+1<off.length;k+=2){var c={first:k,done:false,before:[off[k].z.slice(),off[k+1].z.slice()]};   /* step 3 */
+    if(rand()<o.pc){var a=1+Math.floor(rand()*P),b=1+Math.floor(rand()*(P-1));
+      if(b>=a)b++;else{var t=a;a=b;b=t;}                                     /* the loci from a up to b-1 are exchanged */
+      for(q=a;q<b;q++){var v=off[k].z[q];off[k].z[q]=off[k+1].z[q];off[k+1].z[q]=v;}
+      off[k].touched=off[k+1].touched=true;c.done=true;c.a=a;c.b=b;}
+    c.after=[off[k].z.slice(),off[k+1].z.slice()];crosses.push(c);}
+  var muts=[];
+  off.forEach(function(x,k){if(rand()<o.pm){var before=x.z.slice(),loci=[];  /* step 4 */
+    for(q=0;q<P;q++)if(rand()<1/P){x.z[q]=Math.floor(rand()*3);loci.push(q);}
+    x.touched=true;muts.push({k:k,loci:loci,before:before,after:x.z.slice()});}});
+  var reps=[];
+  off.forEach(function(x,k){if(!x.touched)return;                           /* steps 5 and 6 */
+    var r=repairAll(n,decode(x.z,n),{rule:"mi",op:"reverse",mi:mi});
+    if(r.log.length){var before=x.z.slice();x.z=encode(r.E,n);reps.push({k:k,before:before,after:x.z.slice(),log:r.log});}
+    x.s=score(x.z);});
+  var all=elites.concat(off),order=evoOrder(all);
+  return{elites:elites,tours:tours,crosses:crosses,muts:muts,reps:reps,off:off,all:all,order:order,
+         next:order.map(function(k){return all[k];})};}
+
 /* ================================================================================================
    PART 3 OF THE SCRIPT: THE FIGURES
    Each figure is one block that starts with "var F.. = (function(){" and holds everything that figure needs.
@@ -2207,6 +2379,248 @@ var FG=(function(){var n=4,L=6,PM=.1,SEED=9017,SLOW=1,LAST=40;
       else if(!on&&playing){stop();resume=true;}
       else if(on&&resume){resume=false;play();}},
     state:function(){return{round:rd,step:st,playing:playing,reached:reached,best:pop[0].s};}};})();
+
+/* ---- FE the loop of the paper, generation by generation (paper, Sections 3.2 to 3.4) ----
+   6 graphs on the table of the BDeu slide, with the settings of the package except the size of the population (6 in
+   place of 100): the 2 best are copied, tournaments of 3
+   fill the other places, neighbouring copies are crossed with probability 0.5, a copy is mutated with probability 0.2,
+   and every changed copy is repaired and scored. One generation is computed by evoGeneration(); this block turns what
+   that function returns into frames, and shows the frames one after another.
+   A frame is a picture of the whole figure: both populations, the middle, the step, the text and the chart. Its list
+   fly names the cards that move to their new place when the frame is shown, as [from, to]: "c3" is the card of rank 4
+   of the current generation, "n0" place 1 of the next generation, "s2" the third card in the middle. */
+var FE=(function(){var n=4,L=6,E=2,SEED=228047,PE=.2,O={elite:E,tour:3,pc:.5,pm:.2},LAST=30;
+  var D=sampleData(500,rng(4001)),MI=dataMI(D,n),T=encode([[0,1],[1,3],[2,3]],n),TC=cpdag(n,decode(T,n));
+  var N=[{x:28,y:24,l:"A"},{x:122,y:24,l:"B"},{x:28,y:92,l:"C"},{x:122,y:92,l:"D"}],P=pairs(n),GL=["·","→","←"];
+  var memo={};function score(z){var key=z.join("");if(!(key in memo))memo[key]=scoreGraph(D,n,decode(z,n),"bdeu",10);return memo[key];}
+  var S0=score([0,0,0,0,0,0]),TOP=score(T)-S0;          /* every score is shown as a difference from the graph with no edges */
+  var fig=$("evoFig"),cur=$("evoCur"),nxt=$("evoNext"),stage=$("evoStage"),note=$("evoNote"),sub=$("evoSub"),chart=$("evoChart");
+  var bPlay=$("evoPlay"),bStep=$("evoStep"),chips=[].slice.call($("evoSteps").querySelectorAll("li:not(.ar)"));
+  var rand,pop,gen,frames,k,last,ended,data;  /* pop: generation gen; frames: those that build generation gen+1; k: the next one */
+  var tm=null,playing=false,began=false,resume=false,flying=null;
+
+  /* ---- words ---- */
+  function sg(s){var x=s-S0;return(Math.abs(x)<.05?"+":(x<0?"−":"+"))+Math.abs(x).toFixed(1);}
+  function pn(q){return LET[P[q][0]]+" "+LET[P[q][1]];}                     /* the pair of a cell: "A C" */
+  function list(a){return a.length<2?String(a[0]):a.slice(0,-1).join(", ")+" and "+a[a.length-1];}
+  function locus(e){for(var q=0;q<P.length;q++)if((P[q][0]===e[0]&&P[q][1]===e[1])||(P[q][0]===e[1]&&P[q][1]===e[0]))return q;return-1;}
+  function onCycle(C,q){return!!C&&C.some(function(e){return locus(e)===q;});}
+  function inClass(z){return stateDist(cpdag(n,decode(z,n)),TC)===0;}
+  /* what a new state of one cell does to the graph: "C → D is added" */
+  function change(q,u,v){var e1=nm(P[q]),e2=nm([P[q][1],P[q][0]]);
+    if(u===v)return"it stays "+GL[u];
+    if(!u)return GL[u]+" becomes "+GL[v]+", so "+(v===1?e1:e2)+" is added";
+    if(!v)return GL[u]+" becomes "+GL[v]+", so "+(u===1?e1:e2)+" is removed";
+    return GL[u]+" becomes "+GL[v]+", so "+(u===1?e1:e2)+" is reversed";}
+
+  /* ---- drawing ---- */
+  /* a graph as svg. ecls(e): the classes of the edge e; extra: edges drawn although they are not in the graph */
+  function svg(z,ecls,extra){var t=document.createElementNS("http://www.w3.org/2000/svg","svg");
+    gdraw(t,N,decode(z,n).map(function(e){return{u:e[0],v:e[1],c:ecls?ecls(e):""};}).concat(extra||[]),{r:17});
+    return'<svg class="gx xs" viewBox="0 0 150 116" aria-hidden="true">'+t.innerHTML+'</svg>';}
+  /* one card: {z, s, cls, tag}. s is null after a change, until the copy is scored again: the card then shows its tag
+     (crossed, mutated, repaired) in place of its score. A scored card shows its tag beside the score: only the short
+     tags copy, won and wins are given to scored cards. No card: an empty place. */
+  function card(c,key,num){var e=!c;c=c||{z:[0,0,0,0,0,0],s:S0,cls:"empty",tag:""};
+    var w=c.s==null?0:Math.max(0,Math.min(1,(c.s-S0)/TOP)),side=(!e&&c.s!=null)?c.tag:"";
+    return'<div class="evc'+(c.cls?" "+c.cls:"")+'" data-k="'+key+'">'+svg(c.z)+'<span class="evf"><span class="evn">'+num+'</span>'+
+      '<span class="evs'+(c.s==null?" no":"")+'">'+(c.s==null?c.tag:sg(c.s))+'</span><span class="evt">'+side+'</span></span>'+
+      '<span class="evb"><i style="width:'+(100*w).toFixed(1)+'%"></i></span></div>';}
+  /* the middle. text: a line. tour: the cards of a tournament. rows: graphs with their cells; cut: the cut points */
+  function middle(m){if(m.kind==="text")return'<p class="evtx">'+m.t+'</p>';
+    if(m.kind==="tour")return'<p class="evtx">'+m.t+'</p><div class="evtour">'+m.cards.map(function(c,i){return card(c,"s"+i,m.nums[i]);}).join("")+'</div>';
+    var h='<div class="evx">';
+    m.rows.forEach(function(r,i){var cells=i?"":P.map(function(p){return"<b>"+LET[p[0]]+LET[p[1]]+"</b>";}).join("");
+      cells+=r.z.map(function(v,q){return'<i class="'+(r.cells?r.cells[q]:"")+'">'+GL[v]+'</i>';}).join("");
+      if(m.cut)m.cut.forEach(function(a){cells+='<span class="cut" style="left:'+(a<P.length?"calc("+a+" * (1.15rem + 2px) - 2px)":"calc(100% - 2px)")+'"></span>';});
+      h+='<span class="evl">'+r.label+'</span>'+svg(r.z,r.ecls,r.extra)+'<div class="evk">'+cells+'</div>';});
+    return h+'</div>'+(m.key?'<p class="evtx">'+m.key+'</p>':"");}
+  /* the scores of every generation: a dot for each graph, the line of the best, and the score of the true graph.
+     Near the top, the line of the best and the score of the true graph are less than a pixel apart, so the best score of
+     the last generation is also written out, and its dot turns blue once the best graph is in the class of the true graph. */
+  function drawChart(dat,hit){var x0=34,x1=294,y0=50,y1=14,G=Math.max(10,dat.length-1),lo=-10,hi=TOP+5,pts=[];
+    function X(g){return r1(x0+(x1-x0)*g/G);} function Y(v){v=Math.max(lo,Math.min(hi,v-S0));return r1(y0-(y0-y1)*(v-lo)/(hi-lo));}
+    var last=Math.max.apply(null,dat[dat.length-1]);
+    var h='<line class="ax" x1="'+x0+'" y1="'+y0+'" x2="'+x1+'" y2="'+y0+'"/>'+
+      '<line class="tg" x1="'+x0+'" y1="'+Y(TOP+S0)+'" x2="'+x1+'" y2="'+Y(TOP+S0)+'"/>'+
+      '<text class="tb" x="'+x1+'" y="8" text-anchor="end">true graph '+sg(TOP+S0)+'</text>'+
+      '<text class="'+(hit?"tb":"to")+'" x="'+x0+'" y="8">best now '+sg(last)+'</text>'+
+      '<text x="'+(x0-5)+'" y="'+(Y(S0)+3)+'" text-anchor="end">+0</text><text x="'+(x0-5)+'" y="'+(Y(TOP+S0)+3)+'" text-anchor="end">'+sg(TOP+S0).split(".")[0]+'</text>'+
+      '<text x="'+x0+'" y="62" text-anchor="middle">0</text><text x="'+x1+'" y="62" text-anchor="middle">'+G+'</text><text x="'+r1((x0+x1)/2)+'" y="62" text-anchor="middle">generation</text>';
+    dat.forEach(function(sc,g){sc.forEach(function(s){h+='<circle class="dt" cx="'+X(g)+'" cy="'+Y(s)+'" r="2"/>';});pts.push([X(g),Y(Math.max.apply(null,sc))]);});
+    var e=pts[pts.length-1];
+    h+='<polyline class="bl" points="'+pts.join(" ")+'"/><circle class="'+(hit?"bh":"bd")+'" cx="'+e[0]+'" cy="'+e[1]+'" r="3.2"/>';
+    chart.innerHTML=h;
+    chart.setAttribute("aria-label","The scores of generations 0 to "+(dat.length-1)+". The best score of the last one: "+sg(last)+"; the true graph: "+sg(TOP+S0)+".");}
+
+  /* ---- the frames of one generation ---- */
+  /* the frames that build the generation after pop from its record G. whole: one frame for the whole building, in place
+     of one frame for each step. The last frame makes the new generation the current one. */
+  function build(G,whole){var F=[],g=gen+1,nx=[null,null,null,null,null,null],i;
+    function c(x,cls,tag){return{z:x.z.slice(),s:x.s,cls:cls||"",tag:tag||""};}
+    function curs(mark){return pop.map(function(x,i){return c(x,mark?mark(i):"");});}
+    function nxs(mark){return nx.map(function(x,i){return x&&c(x,(x.cls||"")+(mark&&mark(i)?" "+mark(i):""),x.tag);});}
+    function text(t){return{kind:"text",t:t};}
+    function add(f){f.cur=f.cur||curs();f.nxt=f.nxt||nxs();f.fly=f.fly||[];f.ms=f.ms||2400;
+      f.h1="generation "+(g-1);f.h2="generation "+g;f.chart=data;F.push(f);}
+    var tags=G.off.map(function(){return"won";});                         /* the last thing that happened to each copy */
+    G.crosses.forEach(function(x){if(x.done)tags[x.first]=tags[x.first+1]="crossed";});
+    G.muts.forEach(function(m){tags[m.k]="mutated";});G.reps.forEach(function(r){tags[r.k]="repaired";});
+    var ranks=G.tours.map(function(t){return t.win+1;});
+
+    if(whole){var fin=G.all.map(function(x,i){var t=i>=E&&G.off[i-E].touched;return c(x,t?"fresh":"",i<E?"copy":(t?"":"won"));});
+      var crossed=G.crosses.filter(function(x){return x.done;}).map(function(x){return"places "+(E+x.first+1)+" and "+(E+x.first+2);});
+      add({step:-1,cur:curs(function(i){return(i<E||ranks.indexOf(i+1)>=0)?"pick":"";}),nxt:fin,ms:1500,
+        stage:text("The copies come from the best graphs and from the tournament winners; then crossover, mutation and repair change some of them."),
+        fly:[0,1].map(function(i){return["c"+i,"n"+i];}).concat(G.tours.map(function(t,j){return["c"+t.win,"n"+(E+j)];})),
+        note:"<b>Generation "+g+" is built</b> from copies of ranks 1 and 2 and of the tournament winners, ranks "+list(ranks)+". "+
+          "Crossover changed "+(crossed.length?list(crossed):"no pair")+", mutation "+(G.muts.length?list(G.muts.map(function(m){return"place "+(E+m.k+1);})):"no copy")+
+          ", and repair "+(G.reps.length?list(G.reps.map(function(r){return"place "+(E+r.k+1);})):"no copy")+"."});}
+    else{
+      /* 1 copy the best */
+      for(i=0;i<E;i++)nx[i]=c(pop[i],"","copy");
+      add({step:0,cur:curs(function(i){return i<E?"pick":"";}),fly:[["c0","n0"],["c1","n1"]],stage:text("The best graphs are copied unchanged."),
+        note:"<b>Copy the best.</b> The graphs of rank 1 and 2 go to places 1 and 2 of generation "+g+", unchanged."});
+      /* 2 the tournaments */
+      G.tours.forEach(function(t,j){var place=E+j,first=t.drawn.indexOf(t.win),dr=t.drawn.map(function(d){return d+1;});
+        var twice=dr.some(function(d,i){return dr.indexOf(d)!==i;});
+        var tie=t.drawn.some(function(d){return d!==t.win&&pop[d].s===pop[t.win].s;});
+        var quick=j>0;                                                       /* the first tournament is shown more slowly */
+        add({step:1,cur:curs(function(i){return t.drawn.indexOf(i)>=0?"drawn":"";}),ms:quick?1300:1700,
+          stage:{kind:"tour",t:"Tournament "+(j+1)+" of "+G.tours.length+": the graphs drawn",cards:t.drawn.map(function(d){return c(pop[d]);}),nums:dr},
+          fly:t.drawn.map(function(d,i){return["c"+d,"s"+i];}),
+          note:"<b>Tournament "+(j+1)+".</b> Three graphs are drawn at random: ranks "+list(dr)+"."+(twice?" A graph can be drawn more than once.":"")});
+        nx[place]=c(pop[t.win],"","won");
+        add({step:1,cur:curs(function(i){return i===t.win?"pick":(t.drawn.indexOf(i)>=0?"drawn":"");}),ms:quick?1700:2400,
+          stage:{kind:"tour",t:"Tournament "+(j+1)+" of "+G.tours.length+": rank "+(t.win+1)+" wins",
+            cards:t.drawn.map(function(d){return c(pop[d],d===t.win?"pick":"lose",d===t.win?"wins":"");}),nums:dr},
+          fly:[["s"+first,"n"+place]],
+          note:"<b>Tournament "+(j+1)+".</b> Rank "+(t.win+1)+" has the highest score of the three, "+sg(pop[t.win].s)+(tie?" (of equal scores, the one drawn first wins)":"")+
+            ". A copy of it takes place "+(place+1)+"."});});
+      /* 3 crossover of neighbouring copies */
+      G.crosses.forEach(function(x){var a=E+x.first,b=a+1,lab=["place "+(a+1),"place "+(b+1)];
+        function foc(i){return(i===a||i===b)?"focus":"";}
+        if(!x.done){add({step:2,nxt:nxs(foc),ms:2200,stage:{kind:"rows",rows:[{label:lab[0],z:x.before[0]},{label:lab[1],z:x.before[1]}]},
+          note:"<b>Crossover of places "+(a+1)+" and "+(b+1)+".</b> No crossover this time: a pair is crossed with probability 0.5."});return;}
+        function inb(q){return q>=x.a&&q<x.b;}
+        var key='→ or ←: an edge; ·: none; <span class="bl">blue</span>: '+lab[0]+'; <span class="or">orange</span>: '+lab[1];
+        add({step:2,nxt:nxs(foc),ms:3000,stage:{kind:"rows",cut:[x.a,x.b],key:key,rows:[0,1].map(function(r){
+            return{label:lab[r],z:x.before[r],ecls:function(){return r?"e-f2":"e-f1";},cells:P.map(function(p,q){return(r?"f2":"f1")+(inb(q)?" in":" out");})};})},
+          note:"<b>Crossover of places "+(a+1)+" and "+(b+1)+".</b> Each cell is one pair of variables. Two cut points, the dashed lines, are drawn at random; "+
+            (x.b-x.a===1?"the cell "+pn(x.a)+" lies":"the cells from "+pn(x.a)+" to "+pn(x.b-1)+" lie")+" between them."});
+        var cy=[findCycle(n,decode(x.after[0],n)),findCycle(n,decode(x.after[1],n))];
+        nx[a]=c({z:x.after[0],s:null},"","crossed");nx[b]=c({z:x.after[1],s:null},"","crossed");
+        add({step:2,nxt:nxs(foc),ms:3200,stage:{kind:"rows",cut:[x.a,x.b],key:key+(cy[0]||cy[1]?'; <span class="cr">red</span>: a directed cycle':""),rows:[0,1].map(function(r){
+            function from(q){return(inb(q)?!r:!!r)?"f2":"f1";}                /* the colour of the copy that the cell came from */
+            return{label:lab[r],z:x.after[r],
+              ecls:function(e){return onCycle(cy[r],locus(e))&&hasE(cy[r],e[0],e[1])?"e-cyc":"e-"+from(locus(e));},
+              cells:P.map(function(p,q){return from(q)+(inb(q)?" in":"")+(onCycle(cy[r],q)?" cy":"");})};})},
+          note:"<b>Crossover of places "+(a+1)+" and "+(b+1)+".</b> The copies exchange the cells between the cut points, so each has edges from both."+
+            cy.map(function(C,r){return C?" Place "+(a+r+1)+" now has a directed cycle, "+cyc(C)+".":"";}).join("")});});
+      /* 4 mutation */
+      if(!G.muts.length)add({step:3,ms:2200,stage:text("No copy is mutated."),note:"<b>Mutation.</b> Each copy is mutated with probability 0.2. This time none is."});
+      G.muts.forEach(function(m){var pl=E+m.k,ch=m.loci.filter(function(q){return m.before[q]!==m.after[q];});
+        nx[pl]=c({z:m.after,s:null},"","mutated");
+        var gone=ch.filter(function(q){return m.before[q]&&!m.after[q];}).map(function(q){var e=decode([0,0,0,0,0,0].map(function(v,i){return i===q?m.before[q]:0;}),n)[0];return{u:e[0],v:e[1],c:"e-del"};});
+        function mu(){return P.map(function(p,q){return m.loci.indexOf(q)>=0?"mu":"";});}
+        add({step:3,nxt:nxs(function(i){return i===pl?"focus":"";}),ms:3400,stage:{kind:"rows",
+            key:"framed: a redrawn cell"+(ch.length?'; <span class="or">orange</span>: a new edge':"")+(gone.length?"; dotted: a removed edge":""),rows:[
+            {label:"place "+(pl+1)+", before",z:m.before,cells:mu()},
+            {label:"after",z:m.after,ecls:function(e){return ch.indexOf(locus(e))>=0?"e-new":"";},extra:gone,cells:mu()}]},
+          note:"<b>Mutation of place "+(pl+1)+".</b> A copy is mutated with probability 0.2; then each cell is redrawn with probability 1/6. "+
+            (m.loci.length?m.loci.map(function(q){return"Cell "+pn(q)+" is redrawn: "+change(q,m.before[q],m.after[q])+".";}).join(" "):"This time no cell is redrawn.")});});
+      /* 5 repair */
+      if(!G.reps.length)add({step:4,ms:2200,stage:text("No copy has a directed cycle."),note:"<b>Repair.</b> No copy has a directed cycle, so nothing is repaired."});
+      G.reps.forEach(function(r){var pl=E+r.k,C=r.log[0].cycle,ch=P.map(function(p,q){return r.before[q]!==r.after[q];});
+        var gone=r.log.filter(function(s){return s.act==="delete";}).map(function(s){return{u:s.pick[0],v:s.pick[1],c:"e-del"};});
+        nx[pl]=c({z:r.after,s:null},"","repaired");
+        add({step:4,nxt:nxs(function(i){return i===pl?"focus":"";}),ms:3600,stage:{kind:"rows",
+            key:'<span class="cr">red</span>: the cycle'+(r.log.some(function(s){return s.act==="reverse";})?'; <span class="bl">blue</span>: a reversed edge':"")+(gone.length?"; dotted: a deleted edge":""),rows:[
+            {label:"place "+(pl+1)+", before",z:r.before,ecls:function(e){return hasE(C,e[0],e[1])?"e-cyc":"";},cells:P.map(function(p,q){return onCycle(C,q)?"cy":"";})},
+            {label:"after",z:r.after,ecls:function(e){return ch[locus(e)]?"e-rev":"";},extra:gone,cells:P.map(function(p,q){return ch[q]?"rp":"";})}]},
+          note:"<b>Repair of place "+(pl+1)+".</b> "+r.log.map(function(s,i){
+            return(i?"Then, on the cycle ":"On the cycle ")+cyc(s.cycle)+", repair "+(s.act==="reverse"?"reverses ":"deletes ")+nm(s.pick)+
+              (i?"":": its variables share the least mutual information of the cycle edges"+(s.act==="delete"&&s.why==="path"?", and reversing it would close another cycle":"")+
+               " (Section 3.3)")+".";}).join(" ")});});
+      /* 6 score */
+      G.off.forEach(function(x,i){if(x.touched)nx[E+i]={z:x.z.slice(),s:x.s,cls:"fresh",tag:""};});
+      var top=G.order[0];
+      add({step:5,ms:2600,stage:text("Every changed copy gets its BDeu score."),
+        note:"<b>Score.</b> Every changed copy is scored. The best of generation "+g+": "+sg(G.all[top].s)+", place "+(top+1)+"."});}
+
+    /* the new generation becomes the current one, sorted by score */
+    var hit=inClass(G.next[0].z),same=G.next[0].z.join("")===T.join("");
+    var after=data.concat([G.next.map(function(x){return x.s;})]),f;
+    add(f={step:-1,cur:G.next.map(function(x){return c(x);}),nxt:[null,null,null,null,null,null],ms:whole?1300:2800,
+      stage:text(hit?"The best graph is "+(same?"the true graph.":"in the class of the true graph."):"Generation "+g+" is now the current one."),
+      fly:G.order.map(function(p,j){return["n"+p,"c"+j];}),
+      note:hit?"<b>Generation "+g+": the best graph is "+(same?"the true graph":"in the equivalence class of the true graph")+", <span class=\"nw\">A → B → D ← C.</span></b> "+
+          "No DAG on these 4 variables has a higher score on this table."
+        :"<b>Generation "+g+"</b> replaces generation "+(g-1)+", sorted by score. The best score: "+sg(pop[0].s)+" before, "+sg(G.next[0].s)+" now."});
+    f.h1="generation "+g;f.h2="generation "+(g+1);f.chart=after;f.pop=G.next;f.hit=hit;
+    F.forEach(function(x,i){x.sub=whole||i===F.length-1?(i===F.length-1?"generation "+g:"generation "+(g-1)+" → "+g):"generation "+(g-1)+" → "+g+" · step "+(i+1)+" of "+F.length;});
+    F.whole=whole;return F;}
+
+  /* ---- showing a frame ---- */
+  function render(f){
+    cur.innerHTML=f.cur.map(function(x,i){return card(x,"c"+i,i+1);}).join("");
+    nxt.innerHTML=f.nxt.map(function(x,i){return card(x,"n"+i,i+1);}).join("");
+    stage.innerHTML=middle(f.stage);
+    chips.forEach(function(li,i){li.classList.toggle("on",i===f.step);if(i===f.step)li.setAttribute("aria-current","step");else li.removeAttribute("aria-current");});
+    $("evoH1").textContent=f.h1;$("evoH2").textContent=f.h2;sub.textContent=f.sub;note.innerHTML=f.note;drawChart(f.chart,!!f.hit);}
+  /* the cards of fly start where they were and move to their place in the new frame */
+  function show(f,move){endFly();var from={};
+    if(move&&!RM)f.fly.forEach(function(p){var el=fig.querySelector('[data-k="'+p[0]+'"]');if(!el||from[p[0]])return;
+      from[p[0]]={r:el.getBoundingClientRect(),h:el.outerHTML,tag:getComputedStyle(el.querySelector(".evt")).display!=="none",
+                  fs:getComputedStyle(el.querySelector(".evs")).fontSize,pad:getComputedStyle(el.querySelector(".evf")).padding};});
+    render(f);last=f;
+    if(!move||RM||!f.fly.length)return;
+    var hr=fig.getBoundingClientRect(),cl=[],hid=[];
+    f.fly.forEach(function(p){var a=from[p[0]],t=fig.querySelector('[data-k="'+p[1]+'"]');if(!a||!t)return;
+      var b=t.getBoundingClientRect(),w=document.createElement("div");w.innerHTML=a.h;var e=w.firstChild;
+      e.classList.remove("drawn","pick","lose","focus","fresh");e.classList.add("evfly");e.removeAttribute("data-k");
+      if(!a.tag)e.querySelector(".evt").textContent="";                     /* the copy looks like its card: no tag where there was no room */
+      e.querySelector(".evs").style.fontSize=a.fs;e.querySelector(".evf").style.padding=a.pad;
+      e.style.left=(a.r.left-hr.left-fig.clientLeft)+"px";e.style.top=(a.r.top-hr.top-fig.clientTop)+"px";e.style.width=a.r.width+"px";e.style.height=a.r.height+"px";
+      fig.appendChild(e);if(hid.indexOf(t)<0){t.classList.add("evhide");hid.push(t);}
+      cl.push([e,b.left-a.r.left,b.top-a.r.top,b.width/a.r.width,b.height/a.r.height]);});
+    void fig.offsetWidth;                                                    /* the start position is drawn before the move */
+    cl.forEach(function(c){c[0].style.transform="translate("+c[1]+"px,"+c[2]+"px) scale("+c[3]+","+c[4]+")";});
+    flying={cl:cl,hid:hid,t:setTimeout(endFly,700)};}
+  function endFly(){if(!flying)return;clearTimeout(flying.t);
+    flying.cl.forEach(function(c){c[0].remove();});flying.hid.forEach(function(t){t.classList.remove("evhide");});flying=null;}
+
+  /* ---- the controls ---- */
+  function reset(){stop();endFly();rand=rng(SEED);pop=evoInit(L,n,score,PE,rand);gen=0;frames=null;k=0;ended=false;
+    data=[pop.map(function(x){return x.s;})];bStep.disabled=false;
+    show({cur:pop.map(function(x){return{z:x.z,s:x.s,cls:"",tag:""};}),nxt:[null,null,null,null,null,null],step:-1,fly:[],chart:data,
+      h1:"generation 0",h2:"generation 1",sub:"generation 0",
+      stage:{kind:"text",t:"Each card shows a graph, its rank and its score: BDeu minus the BDeu of the graph with no edges. The bar runs from +0.0 to "+sg(TOP+S0)+", the score of the true graph."},
+      note:"<b>Generation 0</b> holds 6 random DAGs, drawn as in Section 3.2 and sorted by score. Play shows generation 1 step by step, then one generation at a time."},false);}
+  /* one frame forward. detail: a generation that starts now is shown step by step */
+  function advance(detail){if(ended)return false;
+    if(!frames){if(gen>=LAST){ended=true;bStep.disabled=true;note.innerHTML="<b>"+LAST+" generations are shown.</b> Start over to see them again.";return false;}
+      frames=build(evoGeneration(pop,n,score,MI,O,rand),!detail);k=0;}
+    var f=frames[k++];show(f,true);
+    if(k>=frames.length){pop=f.pop;gen++;data=f.chart;frames=null;if(f.hit){ended=true;bStep.disabled=true;}}
+    return true;}
+  function stop(){if(tm){clearTimeout(tm);tm=null;}playing=false;bPlay.textContent="Play";}
+  /* Play: generation 1 step by step, then one generation at a time, until the best graph is in the class of the true graph */
+  function play(){if(playing)return;if(ended)reset();playing=true;bPlay.textContent="Pause";
+    (function loop(){if(!playing)return;
+      if(!advance(gen===0)||ended){stop();return;}
+      tm=setTimeout(loop,last.ms);})();}
+  bPlay.addEventListener("click",function(){resume=false;began=true;if(playing)stop();else play();});
+  bStep.addEventListener("click",function(){resume=false;began=true;stop();advance(true);});
+  $("evoBack").addEventListener("click",function(){resume=false;began=true;reset();});
+  reset();
+  return{
+    /* the figure starts by itself the first time it is on screen, and waits while it is off screen */
+    tick:function(){if(RM)return;var on=onScreen(fig);
+      if(on&&!began){began=true;play();}
+      else if(!on&&playing){stop();resume=true;}
+      else if(on&&resume){resume=false;play();}},
+    state:function(){return{gen:gen,frame:k,frames:frames?frames.length:0,ended:ended,playing:playing,best:pop[0].s-S0};}};})();
 
 /* ---- FC the chromosome: six loci for four variables; a locus changes when it is selected ---- */
 var FC=(function(){var svg=$("gxChrom"),box=$("lociChrom"),note=$("chromNote");
@@ -2475,7 +2889,7 @@ var FM=(function(){var n=4,P=pairs(n),TRUE=[[0,1],[1,3],[2,3]],GL=["·","→","�
    ================================================================================================ */
 var q=false;
 function onScroll(){if(q)return;q=true;requestAnimationFrame(function(){q=false;
-  navTick();numTick();recapTick();vgTick();FH.tick();FG.tick();FI.tick();FP.tick();});}
+  navTick();numTick();recapTick();vgTick();FH.tick();FE.tick();FG.tick();FI.tick();FP.tick();});}
 addEventListener("scroll",onScroll,{passive:true});
 var rt=null;
 addEventListener("resize",function(){if(rt)clearTimeout(rt);rt=setTimeout(function(){recapTick(true);onScroll();},160);});
