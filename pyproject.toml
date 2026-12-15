@@ -1,5 +1,5 @@
 [build-system]
-requires = ["setuptools>=68"]
+requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
@@ -8,13 +8,12 @@ version = "0.4.0"
 description = "Feasibility-preserving evolutionary Bayesian-network structure learning with pgmpy and DEAP"
 readme = "README.md"
 requires-python = ">=3.10,<3.15"
-license = {text = "MIT"}
+license = "MIT"
 authors = [{name = "James Matthew Miraflor", email = "jbmiraflor@up.edu.ph"}]
 keywords = ["bayesian networks", "structure learning", "genetic algorithms", "causal discovery", "pgmpy", "deap"]
 classifiers = [
   "Development Status :: 3 - Alpha",
   "Intended Audience :: Science/Research",
-  "License :: OSI Approved :: MIT License",
   "Programming Language :: Python :: 3",
   "Programming Language :: Python :: 3.10",
   "Programming Language :: Python :: 3.11",

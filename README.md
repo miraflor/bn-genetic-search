@@ -1,6 +1,6 @@
 # BN Genetic Search
 
-> **Status:** independent research implementation accompanying a work-in-progress paper; not an official pgmpy package.
+> **Status:** independent research implementation accompanying a work-in-progress paper, under evaluation by Prof. Adrian Roy Valdez; not an official pgmpy package.
 
 [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/miraflor/bn-genetic-search/blob/main/notebooks/bn_genetic_search_quickstart.ipynb)
 
@@ -21,10 +21,14 @@ long literature. The package isolates two feasibility mechanisms that can be tes
 Required and forbidden edges, search-space restrictions, and maximum indegree are hard constraints
 throughout initialization and repair.
 
-Neither mechanism is claimed as new. Ternary pairwise encoding and information-guided repair
-appear in the evolutionary structure-learning literature, including Larrañaga et al. (1998) and
-Friedman, Murphy & Russell (1998). What has not been reported is a controlled measurement of how
-much each mechanism contributes. That measurement is the purpose of this package.
+Neither mechanism is claimed as new. A gene with three states per edge appears in van Dijk,
+Thierens & van der Gaag (2003), and one ternary locus for every pair of variables in Auliac et al.
+(2008) and in Orphanou, Thierens & Bosman (2018). Repair of cyclic offspring goes back at least to
+Larrañaga et al. (1996), who remove edges of a cycle at random. Delaplace, Brouard & Cardot (2007)
+and Brouard, Delaplace & Cardot (2008) remove the cycle edge with the lowest mutual information,
+and van Dijk et al. (2003) and Auliac et al. (2008) reverse an edge inside repair. What has not
+been reported is a controlled measurement of how much each mechanism contributes. That measurement
+is the purpose of this package. The full references are at the [end of this file](#references).
 
 
 ## Author and affiliation
@@ -70,6 +74,27 @@ correspondence with the 2022 implementation.
   cycle repair, score caching, experimental diagnostics, and DAG-recovery benchmarks.
 
 Generic evolutionary operators are intentionally *not* reimplemented.
+
+## Reading the code
+
+Start with `GeneticSearch._fit` in `src/bn_genetic_search/GeneticSearch.py`. It lists the steps of
+one search, one call for each step, and the method of each step follows it in the same order.
+Every file begins with a list of what it contains, in reading order. The section numbers are those
+of the accompanying paper.
+
+| File | What it holds | Paper |
+|---|---|---|
+| `src/bn_genetic_search/GeneticSearch.py` | the estimator and the evolutionary loop | 3.4 Evolutionary loop and scoring |
+| `src/bn_genetic_search/_encoding.py` | chromosome to graph, and graph to chromosome | 3.1 Representation and software division of labour |
+| `src/bn_genetic_search/_constraints.py` | the hard constraints; what a feasible graph is | 3.2 Constraint-aware feasible-DAG initialization |
+| `src/bn_genetic_search/_initialization.py` | how generation zero is sampled | 3.2 Constraint-aware feasible-DAG initialization |
+| `src/bn_genetic_search/_repair.py` | cycle repair | 3.3 Cycle-localized repair |
+| `src/bn_genetic_search/_rng.py` | one random stream for each stochastic role | 3.4 Evolutionary loop and scoring |
+| `src/bn_genetic_search/_deap.py` | the DEAP operators: select, mate, mutate | 3.1 Representation and software division of labour |
+| `src/bn_genetic_search/_pgmpy_compat.py` | differences between pgmpy versions | not in the paper |
+| `src/bn_genetic_search/metrics.py` | recovery metrics | 5.5 Metrics |
+| `benchmarks/_protocol.py` | arms, block seeds, the results file | 5 DAG-Recovery Evaluation Protocol |
+| `benchmarks/dag_recovery.py` | the benchmark runner | 5 DAG-Recovery Evaluation Protocol |
 
 ## Development note
 
@@ -168,8 +193,15 @@ the search-space whitelist, or inconsistent with `max_indegree`.
 ### Initialization ablation
 
 The raw-chromosome control uses the same marginal `edge_prob` as feasible-DAG
-initialization and assigns either orientation with equal probability. This avoids
-confounding feasibility with starting graph density.
+initialization and assigns either orientation with equal probability. A uniform draw over
+{0, 1, 2} would make two thirds of the pairs adjacent; this choice removes that difference.
+
+The match holds **before** repair. Repair deletes a cycle edge when it cannot reverse it, so the
+control starts with fewer edges than the feasible-DAG arm, and the difference grows with the
+number of variables (`docs/VALIDATION.md` reports measurements). The edge counts of generation
+zero are recorded so that the two arms can be compared on this point: `initial_population_summary_`
+on the estimator, and the columns `initial_mean_edges`, `initial_min_edges` and `initial_max_edges`
+in the benchmark output.
 
 ```python
 for initialization in ["random_chromosome_repair", "feasible_dag"]:
@@ -229,3 +261,22 @@ are installed.
 This repository intentionally excludes the earlier DBN extension. Dynamic Bayesian networks,
 large hyperparameter sweeps, and additional evolutionary frameworks are better treated as later
 extensions after the static DAG-recovery study is complete.
+
+## References
+
+- Auliac, C., Frouin, V., Gidrol, X. & d'Alché-Buc, F. (2008). Evolutionary approaches for the
+  reverse-engineering of gene regulatory networks: a study on a biologically realistic dataset.
+  *BMC Bioinformatics* 9, 91.
+- Brouard, T., Delaplace, A. & Cardot, H. (2008). Evolutionary methods for learning Bayesian
+  network structures. In W. Kosinski (ed.), *Advances in Evolutionary Algorithms*. IntechOpen.
+- Delaplace, A., Brouard, T. & Cardot, H. (2007). Two evolutionary methods for learning Bayesian
+  network structures. *Computational Intelligence and Security (CIS 2006)*, Lecture Notes in
+  Computer Science 4456. Springer.
+- Larrañaga, P., Poza, M., Yurramendi, Y., Murga, R. H. & Kuijpers, C. M. H. (1996). Structure
+  learning of Bayesian networks by genetic algorithms: a performance analysis of control
+  parameters. *IEEE Transactions on Pattern Analysis and Machine Intelligence* 18(9), 912–926.
+- Orphanou, K., Thierens, D. & Bosman, P. A. N. (2018). Learning Bayesian network structures with
+  GOMEA. *Proceedings of the Genetic and Evolutionary Computation Conference*, 1007–1014. ACM.
+- van Dijk, S., Thierens, D. & van der Gaag, L. C. (2003). Building a GA from design principles
+  for learning Bayesian networks. *Genetic and Evolutionary Computation – GECCO 2003*, Lecture
+  Notes in Computer Science 2723, 886–897. Springer.

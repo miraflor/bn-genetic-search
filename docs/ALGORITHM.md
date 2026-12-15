@@ -10,8 +10,12 @@ canonical ordered pair `(Xi, Xj)` with `i < j`:
 - `2`: `Xj -> Xi`.
 
 This representation makes self-loops and two-cycles impossible at the locus level, but longer
-cycles can still arise after variation. Ternary pair representations have prior art, including
-modern BN-GOMEA work, so the representation is infrastructure rather than the primary novelty.
+cycles can still arise after variation. Ternary pair representations have prior art: a gene with
+three states per edge in van Dijk et al. (2003), and one ternary locus for every pair in Auliac
+et al. (2008) and in BN-GOMEA (Orphanou et al., 2018). The representation is therefore
+infrastructure rather than the primary novelty. The references are listed in `README.md`.
+
+Code: `src/bn_genetic_search/_encoding.py`.
 
 ## 2. Generic evolution is DEAP
 
@@ -26,6 +30,9 @@ The implementation delegates generic evolutionary mechanics to DEAP:
 
 The evolutionary loop remains explicit only because Bayesian-network repair must occur *after*
 variation and *before* pgmpy score evaluation.
+
+Code: `src/bn_genetic_search/_deap.py` for the operators; `GeneticSearch._evolve` and
+`GeneticSearch._next_generation` in `src/bn_genetic_search/GeneticSearch.py` for the loop.
 
 ## 3. Constraint-aware feasible-DAG initialization
 
@@ -43,6 +50,9 @@ Every resulting individual is therefore a DAG satisfying the declared hard const
 construction. The paper does **not** claim that random-DAG initialization in general is new. It
 tests the narrower design hypothesis that beginning directly in the feasible space is preferable
 to generating unconstrained chromosomes and allowing the repair operator to shape generation zero.
+
+Code: `sample_feasible_dag` in `src/bn_genetic_search/_initialization.py`. The definition of a
+feasible graph is the class `Constraints` in `src/bn_genetic_search/_constraints.py`.
 
 ## 4. Cycle-localized repair
 
@@ -64,9 +74,13 @@ With `reverse_then_delete`, an eligible edge `u -> v` is removed and `v -> u` is
 The final condition is exact: if a path `u => v` remained, adding `v -> u` would create a directed
 cycle. If reversal is not legal, the selected edge is deleted.
 
-Mutual-information-guided deletion and reversal-based cycle handling both have prior art. The
-candidate contribution is therefore the integrated, cycle-localized, constraint-preserving
+Mutual-information-guided deletion (Delaplace et al., 2007; Brouard et al., 2008) and reversal
+inside repair (van Dijk et al., 2003; Auliac et al., 2008) both have prior art. The candidate
+contribution is therefore the integrated, cycle-localized, constraint-preserving
 reverse-then-delete variant and its controlled evaluation, not the isolated primitives.
+
+Code: `repair_graph` in `src/bn_genetic_search/_repair.py`. The conditions for a reversal are the
+function `_reversal_is_allowed` in the same file.
 
 ## 5. Termination
 
@@ -87,9 +101,13 @@ as novel. They are nevertheless first-class algorithm capabilities because feasi
 preserved throughout the search, not patched onto the final answer. The code follows pgmpy's
 `ExpertKnowledge` terminology to make an eventual upstream contribution easier to review.
 
+Code: `edge_sets` in `src/bn_genetic_search/_pgmpy_compat.py` reads the constraints from pgmpy's
+`ExpertKnowledge`. In the benchmark, `check_hard_knowledge` in `benchmarks/_protocol.py` stops a
+run when a learned graph lacks a required edge or contains a forbidden edge.
+
 ## 7. Paper ablations
 
-The WCTP paper is designed around two focused experiments rather than a large factorial sweep.
+The paper is designed around two focused experiments rather than a large factorial sweep.
 
 ### A. Initialization
 
@@ -110,6 +128,9 @@ Hold feasible-DAG initialization fixed and cross:
 The proposed method is MI-R. This design estimates the effect of information guidance, the effect
 of adjacency-preserving safe reversal, and their interaction without changing the rest of the GA.
 
+Code: the five arms are the list `ARMS` in `benchmarks/_protocol.py`; the runner is
+`benchmarks/dag_recovery.py`.
+
 ## Initialization control used in the paper
 
 The `random_chromosome_repair` arm is **density-matched** to the feasible-DAG
@@ -117,3 +138,13 @@ initializer: each unordered pair is adjacent with marginal probability `edge_pro
 and conditional on adjacency its orientation is chosen with probability 1/2. The
 raw chromosome is then repaired. A uniform draw over {0,1,2} would imply 2/3 edge
 density and would confound the initialization comparison.
+
+The match holds before repair only. Repair deletes a cycle edge whenever it cannot reverse it, so
+the repaired control has fewer edges than a feasible-DAG sample. A raw chromosome has more cycles
+when it has more edges, and the expected number of edges, `edge_prob * n * (n - 1) / 2`, grows with
+the square of the number of variables `n`. The difference in starting density therefore grows
+with `n`. `docs/VALIDATION.md` reports measurements. The estimator records the edge counts of
+generation zero in `initial_population_summary_`, and the benchmark writes them to the columns
+`initial_mean_edges`, `initial_min_edges` and `initial_max_edges`.
+
+Code: `sample_raw_repaired_code` in `src/bn_genetic_search/_initialization.py`.

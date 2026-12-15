@@ -3,9 +3,10 @@ from pgmpy.example_models import load_model
 
 from bn_genetic_search import GeneticSearch
 
-# pgmpy's bundled Asia network gives us a known data-generating DAG. Sampling
-# from a known model is also the basis of the recovery experiments in
-# benchmarks/dag_recovery.py.
+# pgmpy's Asia example network gives us a known data-generating DAG. pgmpy
+# 1.1.2 fetches its example networks from the Hugging Face Hub, so the first
+# run needs internet access. Sampling from a known model is also the basis of
+# the recovery experiments in benchmarks/dag_recovery.py.
 model = load_model("bnlearn/asia")
 data = model.simulate(n_samples=2000, seed=42, show_progress=False)
 

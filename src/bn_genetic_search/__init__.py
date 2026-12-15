@@ -16,6 +16,7 @@ if TYPE_CHECKING:  # pragma: no cover
 
 
 def __getattr__(name):
+    """Import ``GeneticSearch`` on first use; see the module docstring for why."""
     if name == "GeneticSearch":
         from .GeneticSearch import GeneticSearch
 
