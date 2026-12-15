@@ -481,14 +481,17 @@ table.gap tr.go .gn{color:var(--orange)}
 .vhid{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 ul.pts.tp>li{text-wrap:pretty}
 .bicg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}
-.bicg .bc{border:1px solid var(--rule-soft);border-radius:10px;padding:7px 6px 6px;text-align:center}
+/* Each card is a size container. In a narrow card the text gets smaller: the title is at most 15%, and the
+   rows (fit, penalty, score) at most 12.4%, of the card's inner width high. The numbers then keep a margin,
+   for example at 125% zoom. */
+.bicg .bc{container-type:inline-size;border:1px solid var(--rule-soft);border-radius:10px;padding:7px 8px 6px;text-align:center}
 .bicg .bc.top{border-color:var(--orange);background:var(--orange-soft)}
-.bicg .bh{font-family:var(--font-head);font-size:.8rem;font-weight:600;color:var(--ink-2);line-height:1.2;margin-bottom:3px;white-space:nowrap}
+.bicg .bh{font-family:var(--font-head);font-size:.8rem;font-size:min(.8rem,15cqi);font-weight:600;color:var(--ink-2);line-height:1.2;margin-bottom:3px;white-space:nowrap}
 .bicg .cvbox{max-width:150px;margin:0 auto}
 .bicg canvas{display:block;margin:0 auto}
-.bicg dl{display:grid;grid-template-columns:auto auto;justify-content:center;gap:1px 9px;margin:4px 0 0;font-family:var(--font-head);font-size:.8rem;line-height:1.3}
+.bicg dl{display:grid;grid-template-columns:auto auto;justify-content:center;gap:1px .55em;margin:4px 0 0;font-family:var(--font-head);font-size:.8rem;font-size:min(.8rem,12.4cqi);line-height:1.3}
 .bicg dt{color:var(--muted);text-align:left}
-.bicg dd{margin:0;font-family:var(--font-mono);font-variant-numeric:tabular-nums;font-size:.78rem;text-align:right;color:var(--ink-2)}
+.bicg dd{margin:0;font-family:var(--font-mono);font-variant-numeric:tabular-nums;font-size:.975em;text-align:right;color:var(--ink-2)}
 .bicg dd.sc{color:var(--ink);font-weight:600}
 @media (max-width:899px){.bicg{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
@@ -790,7 +793,7 @@ code,.cd{font-family:var(--font-mono);font-size:.9em;color:var(--ink)}
     <dt>forbidden edge</dt><dd>An edge, with its direction, that the user declares must not be in the graph.</dd>
     <dt>whitelist</dt><dd>An optional list of the only edges that are allowed.</dd>
     <dt>feasible</dt><dd>A DAG that contains every required edge and no forbidden edge, stays inside the whitelist, and respects the limit on parents.</dd>
-    <dt>admissible</dt><dd>An edge that the restrictions allow.</dd>
+    <dt>admissible</dt><dd>An edge that the constraints allow.</dd>
     <dt>repair</dt><dd>Changing a graph that has a directed cycle until it has none.</dd>
     <dt>cycle-safe</dt><dd>A reversal whose new edge closes no directed cycle.</dd>
     <dt>mutual information</dt><dd>A number, zero or more, that measures how strongly two variables depend on each other in the data. Abbreviated MI.</dd>
@@ -874,7 +877,7 @@ code,.cd{font-family:var(--font-mono);font-size:.9em;color:var(--ink)}
       <li>Test each choice against a control on the same data and the same seed.</li>
     </ul></span></li>
   </ul>
-  <p class="byline">James Matthew Miraflor · Scientific Computing Laboratory. · <a href="bn-genetic-search-paper.pdf">Paper (PDF)</a></p>
+  <p class="byline">James Matthew Miraflor · Scientific Computing Laboratory · <a href="bn-genetic-search-paper.pdf">Paper (PDF)</a></p>
   <div class="cue"><span>scroll</span><i></i></div>
   </div>
   <div class="heroside">
@@ -1192,21 +1195,21 @@ code,.cd{font-family:var(--font-mono);font-size:.9em;color:var(--ink)}
   <div class="hd1">
     <p class="sofar"><b>So far</b> · Crossover and mutation work on the chromosome; they can create a directed cycle.</p>
     <p class="eyebrow">2 · A feasible first population</p>
-    <h2>Feasible: acyclic and inside every declared restriction</h2>
+    <h2>Feasible: acyclic and inside every declared constraint</h2>
   </div>
   <div class="two w6 t"><div class="prose">
     <ul class="pts">
-      <li><span class="lbl">restrictions</span><span>The user may require edges, forbid edges, give a whitelist of allowed edges, and limit the number of parents.</span></li>
+      <li><span class="lbl">constraints</span><span>The user may require edges, forbid edges, give a whitelist of allowed edges, and limit the number of parents.</span></li>
       <li><span class="lbl">feasible</span><span>A graph \(G\) is feasible when:</span></li>
       <li class="plain"><span>\(G\) is a DAG;</span></li>
       <li class="plain"><span>\(E_{\mathrm{req}}\subseteq E(G)\) and \(E(G)\cap E_{\mathrm{forb}}=\varnothing\);</span></li>
       <li class="plain"><span>\(E(G)\subseteq E_{\mathrm{space}}\), when a whitelist is given;</span></li>
       <li class="plain"><span>every variable has at most \(d_{\max}\) parents.</span></li>
-      <li><span class="lbl">so</span><span>An initializer or a repair rule that restores acyclicity by breaking a restriction is not valid.</span></li>
+      <li><span class="lbl">so</span><span>An initializer or a repair rule that restores acyclicity by breaking a constraint is not valid.</span></li>
     </ul>
   </div>
   <div>
-    <p class="figh">Example graphs under one set of restrictions</p>
+    <p class="figh">Example graphs under one set of constraints</p>
     <div class="gset g5" id="feasSet"></div>
     <div class="defs">
       <span><i class="lg q"></i> required: A → B</span><span><i>forbidden</i> D → B</span><span><i>\(d_{\max}\)</i> 2 parents</span><span><i class="lg r"></i> the violation</span>
@@ -1302,7 +1305,7 @@ code,.cd{font-family:var(--font-mono);font-size:.9em;color:var(--ink)}
         <h2>Repair a cycle where it occurs</h2>
         <ul class="pts">
           <li><span class="lbl">decode</span><span>After crossover or mutation, the chromosome is decoded to a graph.</span></li>
-          <li><span class="lbl">restrictions</span><span>Edges excluded by the restrictions are deleted, and required edges are inserted.</span></li>
+          <li><span class="lbl">constraints</span><span>Edges excluded by the constraints are deleted, and required edges are inserted.</span></li>
           <li><span class="lbl">cycles</span><span>Any remaining cycle is repaired. Repair changes only edges of the cycle it has found.</span></li>
           <li><span class="lbl">source</span><span>Repair of a cyclic child: Larrañaga et al. (1996); van Dijk et al. (2003).</span></li>
         </ul>
@@ -2224,10 +2227,10 @@ var FX=(function(){var n=4,P=pairs(n),N=quad(),k=0;
   $("crossNext").addEventListener("click",function(){k=(k+1)%CUTS.length;draw();});
   draw();return{};})();
 
-/* ---- FF five graphs and one set of restrictions: required A -> B, forbidden D -> B, at most 2 parents ---- */
+/* ---- FF five graphs and one set of constraints: required A -> B, forbidden D -> B, at most 2 parents ---- */
 var FF=(function(){var host=$("feasSet"),N=quad();
   var CELLS=[
-    {t:"every restriction holds",ok:true,E:[[0,1,"e-req"],[1,2],[0,3],[3,2]]},
+    {t:"every constraint holds",ok:true,E:[[0,1,"e-req"],[1,2],[0,3],[3,2]]},
     {t:"a directed cycle",ok:false,E:[[0,1,"e-req e-cyc"],[1,2,"e-cyc"],[2,3,"e-cyc"],[3,0,"e-cyc"]]},
     {t:"the required edge is missing",ok:false,E:[[0,1,"e-miss"],[1,2],[0,3],[3,2]]},
     {t:"a forbidden edge is present",ok:false,E:[[0,1,"e-req"],[0,3],[3,1,"e-bad"],[1,2]]},
@@ -2273,7 +2276,7 @@ var FI=(function(){var svg=$("gxInit"),note=$("initNote"),sub=$("initSub");
     else if(s===2){t="<b>Forward pairs, each tried once with probability 0.5: "+add.length+" added.</b> ";
       t+=fb.length?"D → F is forbidden, so it is skipped. ":"F comes before D in this order, so the forbidden direction D → F is never tried. ";
       if(dg.length)t+=LET[dg[0].v]+" already has 2 parents, so "+dg.map(function(x){return LET[x.u]+" → "+LET[x.v];}).join(" and ")+(dg.length>1?" are":" is")+" skipped.";}
-    else t="<b>Every edge points to the right.</b> The "+pl(f.E.length,"edge")+(f.E.length===1?" satisfies":" satisfy")+" every restriction.";
+    else t="<b>Every edge points to the right.</b> The "+pl(f.E.length,"edge")+(f.E.length===1?" satisfies":" satisfy")+" every constraint.";
     note.innerHTML=t;sub.textContent=s<3?("step "+(s+1)):"feasible";}
   make();
   var sc=scrolly("sc-init",function(a,p){step=Math.min(a,3);draw(step,p);if(p===1||lastSaid!==step){say(step);lastSaid=step;}}),lastSaid=-1;

@@ -29,7 +29,8 @@ How the source is laid out
   <script>           part 1: the page (counter, progress bar, outline, the line "Previously"); part 2: the algorithms of the paper; part 3: the figures, one block per figure; part 4: scrolling
 
 Things to keep in mind
-  - A slide must fit in one window, also in a browser zoomed to 125%. The source was checked at 1229 x 590 pixels, which is a laptop window at that zoom.
+  - A slide must fit in one window, also in a browser zoomed to 125%. The source was checked at 1229 x 590 pixels, which is a laptop window at that zoom, and at 1229 x 691 pixels: a 1920 x 1080 screen with 125% display scaling and 125% browser zoom.
+  - The cards of the BDeu and BIC slides (class "bicg") are size containers. In a narrow card the title and the rows (fit, penalty, score) get smaller, so that the numbers keep a margin of about 9 pixels from the border. Without this, at 1229 x 691 pixels the numbers of the BIC slide touched the borders of their cards.
   - In the script, do not write a backslash followed by an opening parenthesis or an opening square bracket: build.js reads both as the start of an equation.
   - The slide numbers in the outline are worked out by the script from the ids of the slides (data-first and data-last), so they stay right when a slide is added or removed.
   - The figures are illustrations that run in the page. Their mutual-information values and random numbers are made up, and the slides say so. They are not results of the benchmark.
