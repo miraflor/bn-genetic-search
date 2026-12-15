@@ -140,6 +140,10 @@ development branch at commit `3db42f44ba3c`. The Python 3.13 job also built the 
 source distribution. Version 0.5.0 differs from that commit only in its version number and in its
 documentation.
 
+For version 0.5.0 itself (commit `8043cd0`, tag `v0.5.0`), runs 49525250731 (the push to `main`) and
+49525519373 (the push of the tag) passed in every job on 15 December 2026, with the same test counts
+and the same commit of pgmpy's development branch.
+
 ### Limits of this review
 
 - The benchmark runner was exercised only on local copies of small networks, because pgmpy's
