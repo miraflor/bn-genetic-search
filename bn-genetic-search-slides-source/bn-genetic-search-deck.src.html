@@ -762,6 +762,45 @@ button.locus:focus-visible{outline:2px solid var(--orange);outline-offset:2px}
 .hist ul.pts>li>span:last-child{min-width:0;overflow-wrap:break-word}
 @media (max-width:899px){.hist ul.pts>li{grid-template-columns:minmax(0,1fr);gap:2px}}
 @media (max-width:899px){.endrow{flex-wrap:wrap}}
+/* the right column of the same slide: the package that grew out of these prototypes. The text column gets the wider
+   share and its full width, so that its three entries take fewer lines. */
+@media (min-width:900px){#p-hist .two{grid-template-columns:minmax(0,7fr) minmax(0,5fr)}#p-hist .two>.prose{max-width:none}}
+.pkg{position:relative;padding:clamp(14px,2.2vh,24px) clamp(16px,1.6vw,26px);border-left:3px solid var(--orange)}
+.pkg .mark{position:absolute;top:clamp(12px,2vh,20px);right:clamp(14px,1.4vw,22px);width:clamp(36px,3rem,54px);height:auto}
+.pkg .mark path{fill:none;stroke-width:5.4;stroke-linecap:round}
+.pkg .mark .k{stroke:var(--ink)} .pkg .mark .o{stroke:var(--orange);stroke-dasharray:6.5 7.5}
+.pkg .mark .kf{fill:var(--ink)} .pkg .mark .of{fill:var(--orange)}
+.pkg .tag{font-family:var(--font-head);font-size:.76rem;font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:var(--orange);margin:0 0 5px}
+.pkg h3{font-family:var(--font-mono);font-size:1.22rem;font-weight:600;letter-spacing:-.01em;color:var(--ink);margin:0 0 clamp(6px,1.1vh,12px)}
+.pkg .txt{font-size:1rem;line-height:1.45;color:var(--ink-2);margin:0 0 clamp(10px,1.6vh,16px);max-width:40ch}
+.pkg .pf{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 clamp(10px,1.6vh,16px);padding:0;list-style:none}
+.pkg .pf li{font-family:var(--font-head);font-size:.8rem;line-height:1.3;color:var(--ink-2);border:1px solid var(--rule);border-radius:999px;padding:2px 10px;background:var(--band)}
+.pkg>a{font-family:var(--font-mono);font-size:.8rem;color:var(--ink-2);overflow-wrap:anywhere}
+
+/* ---- the title slide: a genetic search across networks, one column for each generation ----
+   The stage holds the columns and moves left as new generations come in; a column that leaves the picture fades. */
+svg.hevo{display:block;width:100%;height:auto;max-height:38vh;overflow:hidden}
+.hevo .stage{transition:transform .6s ease,opacity .6s ease}
+.hevo.fade .stage{opacity:0}
+.hevo .col{transition:opacity .5s ease}
+.hevo .col.gone{opacity:0}
+.hevo .lab{font-family:var(--font-head);font-size:10px;fill:var(--muted);text-anchor:middle}
+.hevo .lab.sc{fill:var(--orange);font-weight:600}
+.hevo .ncard{fill:var(--sheet);stroke:var(--rule);stroke-width:1;transition:stroke .3s ease,fill .3s ease}
+.hevo .nd{fill:var(--ink-2)}
+.hevo .ed{fill:none;stroke:var(--ink-2);stroke-width:1.25;stroke-linecap:round}
+.hevo .ah{fill:var(--ink-2)}
+.hevo .g{transition:opacity .45s ease .3s}
+.hevo .g.best .ncard{stroke:var(--orange);stroke-width:1.6}
+.hevo .g.dead{opacity:.32}
+.hevo .g.anc .ncard{stroke:var(--orange);stroke-width:2.2;fill:var(--orange-soft)}
+.hevo .ln{fill:none;stroke:var(--muted);stroke-width:1.1;opacity:.6;stroke-dasharray:1;stroke-dashoffset:0;transition:stroke-dashoffset .7s ease,stroke .3s ease}
+.hevo .ln.p2{opacity:.28}
+.hevo .ln.anc{stroke:var(--orange);stroke-width:2.2;opacity:1}
+.hevo .enter .ln{stroke-dashoffset:1}
+.hevo .enter .g{opacity:0}
+#heroCap{min-height:4.2em}
+@media (prefers-reduced-motion:reduce){.hevo .stage,.hevo .col,.hevo .g,.hevo .ln,.hevo .ncard{transition:none}}
 
 /* ---- which random numbers each arm draws ---- */
 table.rs{border-collapse:separate;border-spacing:5px;width:100%;font-family:var(--font-mono);font-size:.86rem;font-variant-numeric:tabular-nums}
@@ -954,19 +993,19 @@ code,.cd{font-family:var(--font-mono);font-size:.9em;color:var(--ink)}
       <li>Test each choice against a control on the same data and the same seed.</li>
     </ul></span></li>
   </ul>
-  <p class="byline">James Matthew Miraflor · Scientific Computing Laboratory · <a href="bn-genetic-search-paper.pdf">Paper (PDF)</a></p>
+  <p class="byline">James Matthew Miraflor · Scientific Computing Laboratory · <a href="bn-genetic-search-paper.pdf">Paper (PDF)</a><br>Submitted to Prof. Adrian Roy Valdez as a requirement for DS 397 Probabilistic Graphical Models</p>
   <div class="cue"><span>scroll</span><i></i></div>
   </div>
   <div class="heroside">
     <div class="crest big"><img src="upd.png" alt="University of the Philippines"><img src="dcs.png" alt="Department of Computer Science"><img class="lg-l" src="scl.png" alt="Scientific Computing Laboratory"><img class="lg-d" src="scl_dark.png" alt="Scientific Computing Laboratory"></div>
-    <figure class="vfig" style="margin-left:0;margin-right:0"><svg class="gx" id="gxHero" viewBox="0 0 440 236" style="max-height:38vh" role="img" aria-label="A graph of five variables with a directed cycle. One edge of the cycle is chosen and reversed, and the cycle is gone."></svg></figure>
-    <p class="note herocap" id="heroCap">A directed cycle is found, one of its edges is chosen, and that edge is reversed.</p>
+    <figure class="vfig" style="margin-left:0;margin-right:0"><svg class="hevo" id="gxHero" viewBox="0 0 440 246" role="img" aria-label="A genetic search across networks: each column is a generation of five networks, and lines join each network to its parents."></svg></figure>
+    <p class="note herocap" id="heroCap">Each column is one generation of networks, the best at the top. Lines join each network to its parents; networks without children fade.</p>
   </div>
   </div>
 </div></div>
 
 <div class="panel" id="p-hist"><div class="wrap">
-  <div class="prose hist">
+  <div class="two w56"><div class="prose hist">
     <p class="eyebrow">Background</p>
     <h2>History of the idea</h2>
     <ul class="pts">
@@ -975,6 +1014,16 @@ code,.cd{font-family:var(--font-mono);font-size:.9em;color:var(--ink)}
       <li><span class="lbl">Jan 2020</span><span>The Python code was used for <i>Learning Probabilistic Networks of Economic Activities from Colocation</i>, Special Workshop on Economic and Financial Networks (FinEcoNets@NetSciX2020), 2020 Network Science X Conference, Waseda University.</span></li>
     </ul>
   </div>
+  <div>
+    <div class="card pkg">
+      <svg class="mark" viewBox="0 0 100 100" aria-hidden="true"><path class="k" d="M41.1 31.2 L24.6 61.8"/><path class="k" d="M33 76 H67"/><path class="o" d="M75.4 61.8 L58.9 31.2"/><circle class="of" cx="50" cy="20" r="12.5"/><circle class="kf" cx="18" cy="76" r="12.5"/><circle class="kf" cx="82" cy="76" r="12.5"/></svg>
+      <p class="tag">2026 · this repository</p>
+      <h3>bn-genetic-search</h3>
+      <p class="txt">An attempt to improve the code of these prototypes and to turn it into a reusable package: one estimator that others can install, test and run.</p>
+      <ul class="pf"><li>a pgmpy estimator</li><li>DEAP operators</li><li>tests on Python 3.10 to 3.14</li><li>version 0.5.0</li></ul>
+      <a href="https://github.com/miraflor/bn-genetic-search" target="_blank" rel="noopener">github.com/miraflor/bn-genetic-search</a>
+    </div>
+  </div></div>
 </div></div>
 
 <div class="panel" id="p-outline"><div class="wrap">
@@ -1542,7 +1591,7 @@ code,.cd{font-family:var(--font-mono);font-size:.9em;color:var(--ink)}
     </div>
     <div class="endrow">
       <div class="crest"><img src="upd.png" alt="University of the Philippines"><img src="dcs.png" alt="Department of Computer Science"><img class="lg-l" src="scl.png" alt="Scientific Computing Laboratory"><img class="lg-d" src="scl_dark.png" alt="Scientific Computing Laboratory"></div>
-      <p class="byline">James Matthew Miraflor · Scientific Computing Laboratory. The benchmark is pending; these figures are illustrations. <a href="bn-genetic-search-paper.pdf">Paper (PDF)</a> · <a href="https://github.com/miraflor/bn-genetic-search/tree/v0.5.0" target="_blank" rel="noopener">Source code v0.5.0</a>.</p>
+      <p class="byline">James Matthew Miraflor · Scientific Computing Laboratory. The benchmark is pending; these figures are illustrations. <a href="bn-genetic-search-paper.pdf">Paper (PDF)</a> · <a href="https://github.com/miraflor/bn-genetic-search/tree/v0.5.0" target="_blank" rel="noopener">Source code v0.5.0</a> · <a href="https://colab.research.google.com/github/miraflor/bn-genetic-search/blob/main/notebooks/bn_genetic_search_quickstart.ipynb" target="_blank" rel="noopener">Notebook (Colab)</a>.</p>
     </div>
   </div></div>
   <p class="note">Paper, Sections 2.1 and 5.5. Each cell under the graphs: the pair, then its state in the learned CPDAG and in the true one.</p>
@@ -2189,22 +2238,89 @@ function quad(){return[{x:28,y:24,l:"A"},{x:122,y:24,l:"B"},{x:122,y:92,l:"C"},{
 function press(on,off){on.setAttribute("aria-pressed","true");
   (off.length==null?[off]:off).forEach(function(b){b.setAttribute("aria-pressed","false");});}
 
-/* ---- FH the title slide: a cycle is found, an edge is chosen, the edge is reversed; it repeats while it is on screen ---- */
-var FH=(function(){var svg=$("gxHero");
-  var N=[{x:58,y:64,l:"A"},{x:200,y:34,l:"B"},{x:376,y:76,l:"C"},{x:268,y:198,l:"D"},{x:92,y:188,l:"E"}];
-  var base=[[0,1],[1,2],[2,3],[4,3],[0,4]],WAIT=[1100,1500,1300,1900,1500],k=RM?2:1,tm=null,run=false;
-  function onC(u,v){return(u===1&&v===2)||(u===2&&v===3);}                     /* the edges B -> C and C -> D of the cycle B -> C -> D -> B */
-  function show(){var E=base.map(function(e){return{u:e[0],v:e[1],c:((k===1||k===2)&&onC(e[0],e[1]))?"e-cyc":""};});
-    if(k===0)E.push({u:3,v:1});
-    else if(k===1)E.push({u:3,v:1,c:"e-cyc"});
-    else if(k===2)E.push({u:3,v:1,c:"e-pick"});
-    else if(k===3)E.push({u:1,v:3,c:"e-rev"});
-    else E.push({u:1,v:3});
-    gdraw(svg,N,E,{r:19});}
-  function step(){tm=setTimeout(function(){k=(k+1)%5;show();step();},WAIT[k]);}
-  show();
+/* ---- FH the title slide: a genetic search across networks, one column for each generation ----
+   Each column holds the 5 networks of one generation, sorted by score, the best at the top and framed in orange. A line
+   joins each network to the network it was copied from, and a fainter line to the network that crossover took loci
+   from. A network that leaves no copy in the next generation fades. When the best network is in the equivalence class
+   of the true graph A -> B -> D <- C, its line of ancestors turns orange, and after a pause the next run starts.
+   The runs use the loop of the paper (evoGeneration) on the table of the BDeu slide, with settings that keep a sketch
+   this small lively: 5 networks, 1 copy of the best, tournaments of 3, crossover always, mutation probability 0.5,
+   edge probability 0.3 for generation 0. The seeds were chosen so that each run reaches the class of the true graph
+   within 9 generations, with a best score that rises in several steps (check_figures.js, section 11). */
+var FH=(function(){var n=4,L=5,O={elite:1,tour:3,pc:1,pm:.5},PE=.3,SEEDS=[385,572,327];
+  var D=sampleData(500,rng(4001)),MI=dataMI(D,n),T=encode([[0,1],[1,3],[2,3]],n),TC=cpdag(n,decode(T,n)),P=pairs(n);
+  var memo={};function score(z){var key=z.join("");if(!(key in memo))memo[key]=scoreGraph(D,n,decode(z,n),"bdeu",10);return memo[key];}
+  var S0=score([0,0,0,0,0,0]);
+  var svg=$("gxHero"),cap=$("heroCap"),CAP=cap.innerHTML;
+  /* the drawing: column step, centre of the first column, centre of the first row, row step, size of a card, columns shown */
+  var CW=93,X0=31,Y0=50,RH=44,GW=58,GH=38,SHOW=5;
+  var stage,cols,pop,rand,g,run=0,phase="run",tm=null,going=false;
+
+  function sg(s){var x=s-S0;return(Math.abs(x)<.05?"+":(x<0?"−":"+"))+Math.abs(x).toFixed(1);}   /* the score, as on the BDeu slide */
+  function locus(e){for(var q=0;q<P.length;q++)if((P[q][0]===e[0]&&P[q][1]===e[1])||(P[q][0]===e[1]&&P[q][1]===e[0]))return q;return-1;}
+  function cx(gen){return X0+CW*gen;}
+  function cy(row){return Y0+RH*row;}
+
+  /* one network as a small card: A and B on top, C and D below, as on the later slides */
+  function card(z,gen,row,cls){var x=cx(gen),y=cy(row),Q=[[x-17,y-10],[x+17,y-10],[x-17,y+10],[x+17,y+10]];
+    var h='<g class="g'+(cls?" "+cls:"")+'" data-r="'+row+'"><rect class="ncard" x="'+(x-GW/2)+'" y="'+(y-GH/2)+'" width="'+GW+'" height="'+GH+'" rx="6"/>';
+    decode(z,n).forEach(function(e){var a=Q[e[0]],b=Q[e[1]],dx=b[0]-a[0],dy=b[1]-a[1],l=Math.sqrt(dx*dx+dy*dy),ux=dx/l,uy=dy/l;
+      var sx=a[0]+ux*4.6,sy=a[1]+uy*4.6,tx=b[0]-ux*4.4,ty=b[1]-uy*4.4,bx=tx-ux*4.6,by=ty-uy*4.6,px=-uy*2.2,py=ux*2.2;
+      h+='<path class="ed" d="M'+r1(sx)+' '+r1(sy)+'L'+r1(bx)+' '+r1(by)+'"/><polygon class="ah" points="'+r1(tx)+','+r1(ty)+' '+
+         r1(bx+px)+','+r1(by+py)+' '+r1(bx-px)+','+r1(by-py)+'"/>';});
+    Q.forEach(function(q){h+='<circle class="nd" cx="'+q[0]+'" cy="'+q[1]+'" r="3.6"/>';});
+    return h+'</g>';}
+  /* a line from a network of one generation to a network of the next. k: "m" for the copy, "o" for the crossover mate */
+  function link(gen,from,to,k){var x1=cx(gen-1)+GW/2,y1=cy(from),x2=cx(gen)-GW/2,y2=cy(to),m=(x2-x1)/2;
+    return'<path class="ln'+(k==="o"?" p2":"")+'" pathLength="1" data-r="'+to+'" data-k="'+k+'" d="M'+x1+' '+y1+'C'+(x1+m)+' '+y1+' '+(x2-m)+' '+y2+' '+x2+' '+y2+'"/>';}
+  /* where each network of a new generation comes from, row by row: main, the row of the network it was copied from;
+     other, the row of its crossover mate, or -1 */
+  function parents(G){var E=O.elite;return G.order.map(function(p){if(p<E)return{main:p,other:-1};
+    var k=p-E,x=G.crosses[k>>1],mate=(x&&x.done&&(k^1)<G.tours.length)?G.tours[k^1].win:-1;
+    return{main:G.tours[k].win,other:mate};});}
+
+  /* draws generation g as a new column; links: its parents, or null for generation 0 */
+  function addColumn(links){var c=document.createElementNS("http://www.w3.org/2000/svg","g"),h="";
+    c.setAttribute("class","col"+(links&&!RM?" enter":""));
+    if(links)links.forEach(function(l,row){h+=link(g,l.main,row,"m");if(l.other>=0)h+=link(g,l.other,row,"o");});
+    h+='<text class="lab" x="'+cx(g)+'" y="11">generation '+g+'</text><text class="lab sc" x="'+cx(g)+'" y="24">best '+sg(pop[0].s)+'</text>';
+    pop.forEach(function(x,row){h+=card(x.z,g,row,row===0?"best":"");});
+    c.innerHTML=h;stage.appendChild(c);
+    if(links){var prev=cols[cols.length-1];                                 /* a network with no child fades */
+      prev.el.querySelectorAll(".g").forEach(function(el){var r=+el.getAttribute("data-r");
+        if(!links.some(function(l){return l.main===r||l.other===r;}))el.classList.add("dead");});}
+    cols.push({el:c,links:links});
+    if(links&&!RM){void svg.getBoundingClientRect();c.classList.remove("enter");}
+    if(g>=SHOW){stage.style.transform="translate("+(-CW*(g-SHOW+1))+"px,0px)";  /* the oldest column leaves the picture */
+      var old=cols.shift();old.el.classList.add("gone");setTimeout(function(){old.el.remove();},RM?0:700);}}
+
+  /* the line of ancestors of the best network of the last generation, as far back as the picture shows */
+  function ancestry(){var row=0;
+    for(var i=cols.length-1;i>=0;i--){var c=cols[i],el=c.el.querySelector('.g[data-r="'+row+'"]');if(el)el.classList.add("anc");
+      if(!c.links)break;
+      var ln=c.el.querySelector('.ln[data-r="'+row+'"][data-k="m"]');
+      if(ln){ln.classList.add("anc");c.el.insertBefore(ln,c.el.querySelector(".lab"));}   /* over the other lines */
+      row=c.links[row].main;}
+    var same=pop[0].z.join("")===T.join("");
+    cap.innerHTML="Generation "+g+": the best network "+(same?"is":"is equivalent to")+' the graph that generated the data, <span class="nw">A → B → D ← C.</span> Orange: its line of ancestors.';}
+
+  function start(){rand=rng(SEEDS[run%SEEDS.length]);pop=evoInit(L,n,score,PE,rand);g=0;phase="run";
+    svg.innerHTML='<g class="stage"></g>';stage=svg.firstChild;cols=[];cap.innerHTML=CAP;addColumn(null);}
+  /* one generation; true when its best network is in the class of the true graph */
+  function step(){var G=evoGeneration(pop,n,score,MI,O,rand);g++;pop=G.next;addColumn(parents(G));
+    return stateDist(cpdag(n,decode(pop[0].z,n)),TC)===0;}
+  /* the next thing to show, and how long it stays */
+  function next(){
+    if(phase==="run"){if(step()){phase="found";return 900;}return 1700;}
+    if(phase==="found"){ancestry();phase="hold";return 5200;}
+    if(phase==="hold"){svg.classList.add("fade");phase="restart";return 650;}
+    svg.classList.remove("fade");run++;start();return 1500;}
+  function loop(wait){tm=setTimeout(function(){if(going)loop(next());},wait);}
+
+  start();
+  if(RM){while(!step()){}ancestry();}                                       /* reduced motion: the end of the first run, still */
   return{tick:function(){if(RM)return;var on=onScreen(svg);
-    if(on&&!run){run=true;step();}else if(!on&&run){run=false;clearTimeout(tm);}}};})();
+    if(on&&!going){going=true;loop(1400);}else if(!on&&going){going=false;clearTimeout(tm);}}};})();
 
 /* ---- FB the fit and the BDeu score of four candidate graphs (paper, Sections 2.1 and 3.4) ----
    The table has 500 rows, sampled in this page from the network A -> B -> D <- C. Both numbers are shown as differences

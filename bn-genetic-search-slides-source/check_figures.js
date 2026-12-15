@@ -22,6 +22,8 @@
 //  10. the loop of the paper on the slide before it: the mutual information against scikit-learn's values; the run of the
 //      slide, generation 1 step by step and the generation in which the true graph is found; that no DAG on the 4
 //      variables scores higher; and 9,000 generations from other seeds in which every step does what the slide says
+//  11. the runs of the title slide: each of its seeds reaches the class of the true graph within 9 generations, every
+//      network is acyclic, and the best score never falls
 const fs = require("fs"), path = require("path");
 const src = fs.readFileSync(path.join(__dirname, "bn-genetic-search-deck.src.html"), "utf8");
 const a = src.indexOf("PART 2 OF THE SCRIPT"), b = src.indexOf("PART 3 OF THE SCRIPT");
@@ -221,6 +223,18 @@ console.log("10. the loop of the paper, as the slide before the one of Larranaga
       P = H.next; } }
   ok(viol === 0, gens + " generations from 300 other seeds: " + viol + " violations (a copy of the best that changed, a tournament won by a lower score, " +
      "a crossover that is not an exchange, a mutation outside the redrawn cells, a cyclic or wrongly scored graph, a best score that falls)"); }
+
+console.log("11. the runs of the title slide");
+{ const n = 4, D = sampleData(500, rng(4001)), mi = dataMI(D, n), TC = cpdag(n, [[0,1],[1,3],[2,3]]).join("");
+  const memo = {}, score = z => { const k = z.join(""); if (!(k in memo)) memo[k] = scoreGraph(D, n, decode(z, n), "bdeu", 10); return memo[k]; };
+  const O = { elite: 1, tour: 3, pc: 1, pm: .5 };
+  for (const seed of [385, 572, 327]) {                     // the seeds of block FH, in the order in which the slide shows them
+    const r = rng(seed); let pop = evoInit(5, n, score, .3, r), hit = -1, bad = 0, lower = 0;
+    for (let g = 1; g <= 9 && hit < 0; g++) { const G = evoGeneration(pop, n, score, mi, O, r);
+      if (G.next.some(x => findCycle(n, decode(x.z, n)))) bad++; if (G.next[0].s < pop[0].s) lower++;
+      pop = G.next; if (cpdag(n, decode(pop[0].z, n)).join("") === TC) hit = g; }
+    ok(hit > 0 && bad === 0 && lower === 0, "seed " + seed + ": the class of the true graph in generation " + hit + ", every network acyclic, the best score never falls"); }
+}
 
 console.log(fails ? "\n" + fails + " check(s) failed" : "\nall checks passed");
 process.exit(fails ? 1 : 0);
