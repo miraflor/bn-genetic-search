@@ -16,16 +16,20 @@
 //   8. the scores of the BIC slide: the number of free parameters of known graphs; the fit against a second way of
 //      computing it (row by row); the score as the fit minus the penalty; equal scores for equivalent DAGs; the numbers
 //      on the slide, and that the fit minus the penalty gives the score in every cell as printed
-//   9. the genetic algorithm of the slide after them: the first round as the slide describes it, the round in which the
-//      best graph enters the true equivalence class, and 12,000 rounds from other seeds in which every child is acyclic
+//   9. the genetic algorithm of Larranaga et al. on its slide: the first round as the slide describes it, the round in
+//      which the best graph enters the true equivalence class, and 12,000 rounds from other seeds in which every child is
+//      acyclic
+//  10. the loop of the paper on the slide before it: the mutual information against scikit-learn's values; the run of the
+//      slide, generation 1 step by step and the generation in which the true graph is found; that no DAG on the 4
+//      variables scores higher; and 9,000 generations from other seeds in which every step does what the slide says
 const fs = require("fs"), path = require("path");
 const src = fs.readFileSync(path.join(__dirname, "bn-genetic-search-deck.src.html"), "utf8");
 const a = src.indexOf("PART 2 OF THE SCRIPT"), b = src.indexOf("PART 3 OF THE SCRIPT");
 if (a < 0 || b < 0) { console.log("The two markers PART 2 OF THE SCRIPT and PART 3 OF THE SCRIPT were not found in the source."); process.exit(1); }
 const code = src.slice(src.indexOf("*/", a) + 2, src.lastIndexOf("/*", b));
-const A = (new Function(code + ";return {rng,hasE,reach,pathST,findCycle,cyclic,pairs,decode,encode,cross2,repairStep,repairAll,feasibleInit,rawInit,fakeMI,cpdag,stateDist,indeg,lgam,sampleData,parentsOf,famCounts,scoreGraph,dimGraph,bicGraph,bitsToEdges,gaRepair,gaInit,gaRound};"))();
-const { rng, hasE, findCycle, cyclic, decode, encode, cross2, repairStep, repairAll, feasibleInit, rawInit, fakeMI, cpdag, stateDist, indeg,
-        lgam, sampleData, parentsOf, scoreGraph, dimGraph, bicGraph, bitsToEdges, gaInit, gaRound } = A;
+const A = (new Function(code + ";return {rng,hasE,reach,pathST,findCycle,cyclic,pairs,decode,encode,cross2,repairStep,repairAll,feasibleInit,rawInit,fakeMI,cpdag,stateDist,indeg,lgam,sampleData,parentsOf,famCounts,scoreGraph,dimGraph,bicGraph,bitsToEdges,gaRepair,gaInit,gaRound,dataMI,evoInit,evoGeneration};"))();
+const { rng, hasE, findCycle, cyclic, pairs, decode, encode, cross2, repairStep, repairAll, feasibleInit, rawInit, fakeMI, cpdag, stateDist, indeg,
+        lgam, sampleData, parentsOf, scoreGraph, dimGraph, bicGraph, bitsToEdges, gaInit, gaRound, dataMI, evoInit, evoGeneration } = A;
 let fails = 0; const ok = (c, m) => { console.log((c ? "  ok    " : "  FAIL  ") + m); if (!c) fails++; };
 const L = "ABCDEFGHIJ", es = E => E.map(e => L[e[0]] + ">" + L[e[1]]).join(" ");
 
@@ -170,6 +174,53 @@ console.log("9. the genetic algorithm of Larranaga et al., as the slide runs it"
       for (let k = 1; k < 6; k++) if (o.next[k - 1].s < o.next[k].s) viol++;
       P = o.next; } }
   ok(viol === 0, rounds + " rounds from 300 other seeds: " + viol + " violations (a cyclic child, a best score that falls, a copy that enters, a population out of order)"); }
+
+console.log("10. the loop of the paper, as the slide before the one of Larranaga et al. runs it");
+{ const n = 4, D = sampleData(500, rng(4001)), mi = dataMI(D, n), T = encode([[0,1],[1,3],[2,3]], n), TC = cpdag(n, [[0,1],[1,3],[2,3]]).join("");
+  const memo = {}, score = z => { const k = z.join(""); if (!(k in memo)) memo[k] = scoreGraph(D, n, decode(z, n), "bdeu", 10); return memo[k]; };
+  const S0 = score([0,0,0,0,0,0]), d = s => (s - S0).toFixed(1), O = { elite: 2, tour: 3, pc: .5, pm: .2 };
+  // scikit-learn's mutual_info_score on the same 500 rows gave these values (A B, A C, A D, B C, B D, C D)
+  const sk = [0.162499, 0.000867, 0.021877, 0.001076, 0.100570, 0.053045], mine = pairs(n).map(p => mi[p[0]][p[1]]);
+  ok(mine.every((v, i) => Math.abs(v - sk[i]) < 5e-7) && pairs(n).every(p => mi[p[0]][p[1]] === mi[p[1]][p[0]]),
+     "mutual information as scikit-learn computes it: " + mine.map(v => v.toFixed(6)).join(", "));
+  // the run of the slide
+  const r = rng(228047); let pop = evoInit(6, n, score, .2, r);
+  ok(pop.every((x, k) => k === 0 || pop[k - 1].s >= x.s) && pop.every(x => !findCycle(n, decode(x.z, n))) && d(pop[0].s) === "76.2",
+     "generation 0: 6 acyclic graphs, the best first, best score +" + d(pop[0].s));
+  const G = evoGeneration(pop, n, score, mi, O, r), cr = G.crosses, m = G.muts, rp = G.reps;
+  ok(G.tours.map(t => t.drawn.map(x => x + 1).join(" ") + ">" + (t.win + 1)).join(", ") === "6 6 4>4, 6 2 3>2, 3 1 3>1, 2 2 5>2",
+     "generation 1, the tournaments (ranks drawn > winner): " + G.tours.map(t => t.drawn.map(x => x + 1).join(" ") + ">" + (t.win + 1)).join(", "));
+  ok(cr.every(c => c.done) && cr.map(c => c.a + "-" + c.b).join(" ") === "1-6 2-5", "generation 1, crossover: both pairs, the cells from " + cr.map(c => c.a + " up to " + c.b).join(" and from ") + " are exchanged");
+  ok(m.length === 1 && m[0].k === 3 && m[0].loci.join() === "5" && m[0].before[5] === 0 && m[0].after[5] === 1, "generation 1, mutation: place 6 only, the cell C D, from no edge to C -> D");
+  ok(rp.length === 1 && rp[0].k === 2 && rp[0].log.length === 1 && rp[0].log[0].act === "reverse" && rp[0].log[0].pick.join() === "0,2" &&
+     rp[0].log[0].cycle.map(e => "ABCD"[e[0]]).join("") === "ACB", "generation 1, repair: place 5 only; on the cycle A -> C -> B -> A, A -> C is reversed");
+  ok(d(G.all[G.order[0]].s) === "123.7" && G.order[0] === 3, "generation 1, score: the best is +123.7, place 4");
+  let best = [d(pop[0].s)], hit = -1; pop = G.next; best.push(d(pop[0].s));
+  for (let g = 2; g <= 30 && hit < 0; g++) { pop = evoGeneration(pop, n, score, mi, O, r).next; best.push(d(pop[0].s));
+    if (cpdag(n, decode(pop[0].z, n)).join("") === TC) hit = g; }
+  ok(hit === 8 && pop[0].z.join("") === T.join("") && best.join(" ") === "76.2 123.7 158.5 158.5 158.5 158.5 158.5 158.5 160.0",
+     "the best score by generation: " + best.join(", ") + "; in generation " + hit + " the best graph is the true graph itself");
+  let top = -Infinity, dags = 0;
+  for (let c = 0; c < 729; c++) { const z = [0,1,2,3,4,5].map(i => Math.floor(c / Math.pow(3, i)) % 3);
+    if (findCycle(n, decode(z, n))) continue; dags++; top = Math.max(top, score(z)); }
+  ok(dags === 543 && top - score(T) < 1e-9, dags + " DAGs on the 4 variables: none scores higher than the true graph (+" + d(score(T)) + ")");
+  // every step, on generations from other seeds
+  let viol = 0, gens = 0;
+  for (let sd = 1; sd <= 300; sd++) { const rr = rng(70000 + sd); let P = evoInit(6, n, score, .2, rr);
+    for (let g = 1; g <= 30; g++) { const H = evoGeneration(P, n, score, mi, O, rr); gens++;
+      if (H.elites.some((x, k) => x.z.join("") !== P[k].z.join(""))) viol++;                                   // the copies of the best
+      H.tours.forEach(t => { if (t.drawn.length !== 3 || t.drawn.some(x => P[x].s > P[t.win].s) ||          // the highest score wins,
+        t.drawn.indexOf(t.win) !== t.drawn.findIndex(x => P[x].s === P[t.win].s)) viol++; });                  // the first drawn of equal ones
+      H.crosses.forEach(c => { if (!c.done) { if (c.after[0].join("") !== c.before[0].join("") || c.after[1].join("") !== c.before[1].join("")) viol++; return; }
+        if (!(c.a >= 1 && c.a < c.b && c.b <= 6)) viol++;                                                       // the first locus never moves
+        for (let q = 0; q < 6; q++) { const inb = q >= c.a && q < c.b;
+          if (c.after[0][q] !== (inb ? c.before[1][q] : c.before[0][q]) || c.after[1][q] !== (inb ? c.before[0][q] : c.before[1][q])) viol++; } });
+      H.muts.forEach(u => { for (let q = 0; q < 6; q++) if (u.loci.indexOf(q) < 0 && u.after[q] !== u.before[q]) viol++; });
+      H.next.forEach((x, k) => { if (findCycle(n, decode(x.z, n)) || Math.abs(x.s - score(x.z)) > 1e-9 || (k && H.next[k - 1].s < x.s)) viol++; });
+      if (H.next[0].s < P[0].s || H.next.length !== 6) viol++;                                                    // the best score never falls
+      P = H.next; } }
+  ok(viol === 0, gens + " generations from 300 other seeds: " + viol + " violations (a copy of the best that changed, a tournament won by a lower score, " +
+     "a crossover that is not an exchange, a mutation outside the redrawn cells, a cyclic or wrongly scored graph, a best score that falls)"); }
 
 console.log(fails ? "\n" + fails + " check(s) failed" : "\nall checks passed");
 process.exit(fails ? 1 : 0);
