@@ -7,7 +7,7 @@ authors:
     given-names: James Matthew
     affiliation: "Scientific Computing Laboratory (SCL), Department of Computer Science (DCS), University of the Philippines Diliman"
     email: jbmiraflor@up.edu.ph
-version: 0.4.0
-date-released: 2026-08-21
+version: 0.5.0
+date-released: 2026-12-15
 repository-code: https://github.com/miraflor/bn-genetic-search
 license: MIT

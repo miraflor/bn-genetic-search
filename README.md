@@ -93,12 +93,13 @@ of the accompanying paper.
 | `src/bn_genetic_search/_deap.py` | the DEAP operators: select, mate, mutate | 3.1 Representation and software division of labour |
 | `src/bn_genetic_search/_pgmpy_compat.py` | differences between pgmpy versions | not in the paper |
 | `src/bn_genetic_search/metrics.py` | recovery metrics | 5.5 Metrics |
-| `benchmarks/_protocol.py` | arms, block seeds, the results file | 5 DAG-Recovery Evaluation Protocol |
-| `benchmarks/dag_recovery.py` | the benchmark runner | 5 DAG-Recovery Evaluation Protocol |
+| `benchmarks/_protocol.py` | arms, block seeds, the results file | 5 DAG-recovery evaluation protocol |
+| `benchmarks/dag_recovery.py` | the benchmark runner | 5 DAG-recovery evaluation protocol |
 
 ## Development note
 
-This implementation was written in August 2026 with AI assistance.
+This implementation was written in August 2026 and restructured in December 2026 (version 0.5.0),
+both times with AI assistance.
 
 The research design is the author's: the selection of the two mechanisms to isolate, the ablation
 structure and its control conditions, the separation of the random-number streams by stochastic

@@ -1,8 +1,9 @@
 # Validation record
 
-This file records what has actually been executed for v0.4.0.
+This file records what has actually been executed: for v0.4.0 in August 2026, and for v0.5.0 in
+December 2026.
 
-## Executed in the build environment
+## v0.4.0: executed in the build environment
 
 - `PYTHONPATH=src pytest -q`: **33 passed, 2 skipped**.
 - The two skipped modules are the DEAP-specific integration test and the true pgmpy+DEAP estimator
@@ -16,13 +17,13 @@ This file records what has actually been executed for v0.4.0.
 - Benchmark protocol now uses model-name-derived stable seeds, density-matched initialization arms,
   deterministic within-block arm shuffling, fresh per-arm BDeu score objects, and CSV schema guards.
 
-## CI validation after push
+## v0.4.0: CI validation after push
 
 GitHub Actions completed successfully on 21 August 2026. The full test suite passed
 against the released pgmpy dependency on Python 3.10, 3.11, 3.12, 3.13, and 3.14.
 The separate compatibility job against pgmpy's current `dev` branch also passed.
 
-## Interpretation
+## v0.4.0: interpretation
 
 The dependency-light local suite validates the algorithmic helpers and invariants,
 while the successful GitHub Actions matrix validates the pgmpy+DEAP estimator
@@ -30,9 +31,9 @@ integration across the supported Python versions and against pgmpy's development
 branch at the time of testing. These software checks do not establish superiority
 in DAG recovery; that remains the purpose of the pre-specified benchmark study.
 
-## Review on 15 December 2026
+## v0.5.0: review on 15 December 2026
 
-Executed after the changes listed under "Unreleased" in `CHANGELOG.md`, with Python 3.13.18,
+Executed after the changes listed under 0.5.0 in `CHANGELOG.md`, with Python 3.13.18,
 pgmpy 1.1.2, DEAP 1.4.4, NumPy 2.5.3, pandas 3.0.5, NetworkX 3.7, and scikit-learn 1.9.1.
 
 ### Tests and build
@@ -131,8 +132,15 @@ copy of the Asia network. The other rows use random networks of these sizes, not
 networks of the paper; the number of deletions depends mainly on the number of variables and on
 `edge_prob`.
 
+### GitHub Actions after push
+
+Run 49514256962, for commit `3c16db5` on 15 December 2026, passed in every job: 79 tests on
+Python 3.10, 3.11, 3.12, 3.13 and 3.14 with pgmpy 1.1.2, and 79 tests in the job against pgmpy's
+development branch at commit `3db42f44ba3c`. The Python 3.13 job also built the wheel and the
+source distribution. Version 0.5.0 differs from that commit only in its version number and in its
+documentation.
+
 ### Limits of this review
 
 - The benchmark runner was exercised only on local copies of small networks, because pgmpy's
   example networks could not be downloaded in the review environment.
-- GitHub Actions was not run for these changes.

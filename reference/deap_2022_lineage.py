@@ -1,4 +1,9 @@
-"""Historical mapping from the original 2022 research code to this package.
+"""Historical mapping from the author's 2022 research code to this package.
+
+The 2022 code is the last revision of bn-dbn-sl (Python, 2018-2019, revisited
+in 2022). The ternary encoding and the mutual-information-guided cycle repair
+are older: both first appear in the Java prototype bn-structure-learning-java
+(2016-2017).
 
 This file is documentation only; it is not imported by the package. The modern
 implementation deliberately retains DEAP as the generic evolutionary engine.
@@ -14,6 +19,6 @@ remain in this project.
 #   DEAP tools.cxTwoPoint     -> _deap.make_toolbox(...).mate
 #   DEAP mutUniformInt        -> _deap.make_toolbox(...).mutate
 #   DEAP HallOfFame/Logbook   -> GeneticSearch fitted diagnostics
-#   2022 ternary encoding     -> _encoding.py
-#   2022 MI repair idea       -> _repair.py (cycle-localized and cycle-safe)
+#   ternary encoding          -> _encoding.py
+#   MI-guided cycle repair    -> _repair.py (cycle-localized and cycle-safe)
 #   random valid DAG idea     -> _initialization.py (constraint-aware form)

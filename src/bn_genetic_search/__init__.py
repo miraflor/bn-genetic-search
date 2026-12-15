@@ -9,7 +9,7 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 
 __all__ = ["GeneticSearch"]
-__version__ = "0.4.0"
+__version__ = "0.5.0"
 
 if TYPE_CHECKING:  # pragma: no cover
     from .GeneticSearch import GeneticSearch

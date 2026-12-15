@@ -1,7 +1,16 @@
 # Changelog
 
-## Unreleased
+## 0.5.0 - 2026-12-15
 
+- Version: 0.5.0. The benchmark writes the version into every result row and uses it to recognise
+  finished conditions. Given a results file written by 0.4.0, the runner therefore runs every
+  condition again and adds the new rows to the same file; the column `software_version` tells the
+  two sets of rows apart.
+- Documentation: the history of the ternary encoding and of the mutual-information repair now
+  starts with the Java prototype of 2016-2017 (`reference/deap_2022_lineage.py`, `_encoding.py`,
+  `_repair.py`), as in the paper and in the README. The development note in `README.md` includes
+  the restructuring of December 2026. `docs/VALIDATION.md` records the GitHub Actions run of
+  15 December 2026. The table of files in `README.md` uses the section titles of the paper.
 - Readability: the source is restructured into short functions with one task each, and every file
   begins with a list of its contents in reading order. `GeneticSearch._fit` lists the steps of one
   search. Fitted results are unchanged: 42 estimator configurations and 80 benchmark fits were

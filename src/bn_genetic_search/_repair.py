@@ -5,13 +5,17 @@ that has directed cycles or that breaks a hard constraint. Repair changes such
 a graph until it is feasible. ("Feasible" is defined in ``_constraints.py``.)
 
 The research contribution is not "repair a cycle" in general. It is this
-specific design, a modernized variant of the author's 2022 code:
+specific design:
 
 1. repair works only on the edges of a cycle that it has actually detected;
 2. it chooses the edge to change either by low mutual information or at random
    (the random choice is the control of the ablation);
 3. it can first try a *cycle-safe reversal*, which keeps the adjacency;
 4. it deletes the edge only when the reversal is not possible.
+
+The design modernizes the author's earlier code. Repair by low mutual
+information first appears in the Java prototype (2016-2017); the Python
+implementation (2018-2019, revisited in 2022) added the reversal.
 
 The two switches
 ----------------

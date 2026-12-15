@@ -1,6 +1,7 @@
 """Compact chromosome representation used by :class:`GeneticSearch`.
 
-The representation descends directly from the author's 2022 implementation.
+The representation was first used in the author's Java prototype (2016-2017)
+and kept in the Python implementation (2018-2019, revisited in 2022).
 For each unordered pair of variables {X_i, X_j}, i < j, one ternary locus is
 stored:
 
